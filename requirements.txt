@@ -1,0 +1,5 @@
+zensical>=0.0.46
+pymdown-extensions>=10.0
+Pygments>=2.16.0
+markdown-gfm-admonition>=0.3.0
+pytest>=8.0

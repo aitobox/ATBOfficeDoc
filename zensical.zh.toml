@@ -1,0 +1,87 @@
+[project]
+site_name        = "ATBOffice"
+site_url         = "https://office.aitobox.com/guide/zh/"
+site_description = "轻快、私密、离线优先的跨平台桌面办公套件，支持 Windows、macOS 与 Linux。"
+copyright        = "Copyright © 2026 ATBOffice"
+repo_url         = "https://github.com/aitobox/ATBOffice"
+repo_name        = "ATBOffice"
+docs_dir         = "docs/zh"
+site_dir         = "site/guide/zh"
+
+extra_javascript = [
+  "javascripts/ascii-diagram.js",
+  "vendor/katex/katex.min.js",
+  "vendor/katex/contrib/auto-render.min.js",
+  "vendor/katex/contrib/copy-tex.min.js",
+  "vendor/katex/contrib/mhchem.min.js",
+  "javascripts/katex.js"
+]
+extra_css = [
+  "vendor/katex/katex.min.css",
+  "stylesheets/extra.css"
+]
+
+nav = [
+  { "首页" = "index.md" },
+  { "1. 5 分钟快速上手" = "01-first-5-minutes.md" },
+  { "2. Quire — 文字处理" = "02-quire-writer.md" },
+  { "3. Ledger — 电子表格" = "03-ledger-spreadsheet.md" },
+  { "4. Lectern — 演示文稿" = "04-lectern-presentations.md" },
+  { "5. 特色亮点与快捷键" = "05-highlights-and-tips.md" },
+  { "隐私政策" = "privacy_policy.md" }
+]
+
+[project.theme]
+name        = "material"
+custom_dir  = "overrides"
+language    = "zh"
+palette     = [
+  { scheme = "default", primary = "light-blue", accent = "cyan", media = "(prefers-color-scheme: light)" },
+  { scheme = "slate", primary = "light-blue", accent = "cyan", media = "(prefers-color-scheme: dark)" }
+]
+font        = { text = "Inter", code = "JetBrains Mono" }
+features    = [
+  "navigation.top",
+  "navigation.footer",
+  "search.highlight",
+  "content.code.copy"
+]
+
+[project.extra]
+multilingual = true
+homepage = "/guide/zh/"
+alternate = [
+  { name = "English", link = "/guide/en/", lang = "en" },
+  { name = "简体中文", link = "/guide/zh/", lang = "zh" }
+]
+app_store_url = "https://apps.apple.com/app/atboffice/id6845010074"
+contact_email = "aitobox@outlook.com"
+forum_url = "https://www.reddit.com/r/AIToBox/"
+footer_links = [
+  { text = "隐私政策", url = "/guide/zh/privacy_policy/" }
+]
+
+[project.markdown_extensions]
+admonition = {}
+gfm_admonition = {}
+abbr = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc = { permalink = true }
+"pymdownx.arithmatex" = { generic = true }
+"pymdownx.betterem" = {}
+"pymdownx.caret" = {}
+"pymdownx.details" = {}
+"pymdownx.emoji" = { emoji_generator = "zensical.extensions.emoji.to_svg", emoji_index = "zensical.extensions.emoji.twemoji" }
+"pymdownx.highlight" = { anchor_linenums = true, line_spans = "__span", pygments_lang_class = true }
+"pymdownx.inlinehilite" = {}
+"pymdownx.keys" = {}
+"pymdownx.magiclink" = {}
+"pymdownx.mark" = {}
+"pymdownx.smartsymbols" = {}
+"pymdownx.superfences" = { custom_fences = [{ name = "mermaid", class = "mermaid" }] }
+"pymdownx.tabbed" = { alternate_style = true, combine_header_slug = true }
+"pymdownx.tasklist" = { custom_checkbox = true }
+"pymdownx.tilde" = {}

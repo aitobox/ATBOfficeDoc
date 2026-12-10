@@ -1,0 +1,203 @@
+"""Automated build verification tests for the ATBOffice bilingual site."""
+
+import os
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+SITE_DIR = ROOT_DIR / "site"
+
+CHAPTER_SLUGS = [
+    "index.md",
+    "01-first-5-minutes.md",
+    "02-quire-writer.md",
+    "03-ledger-spreadsheet.md",
+    "04-lectern-presentations.md",
+    "05-highlights-and-tips.md",
+    "privacy_policy.md",
+]
+
+EXPECTED_IMAGES = [
+    "classic-luna-2003.png",
+    "lectern-overview.png",
+    "ledger-overview.png",
+    "options-and-language.png",
+    "quire-overview.png",
+    "quire-ribbon.png",
+    "start-center-recent.png",
+    "start-center-templates.png",
+    "theme-chooser.png",
+]
+
+FORBIDDEN_LEFTOVERS = [
+    "ATBCmder",
+    "cmder.aitobox.com",
+    "ATBPlayer",
+    "player.aitobox.com",
+    "/guide/ja/",
+    "/guide/zh-tw/",
+    "/guide/zh-hant/",
+    "/ja/",
+]
+
+
+class AssetExtractor(HTMLParser):
+    """Collect image sources, script sources, and anchor hrefs from HTML."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.img_srcs: list[str] = []
+        self.script_srcs: list[str] = []
+        self.hrefs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = dict(attrs)
+        if tag == "img" and attr_map.get("src"):
+            self.img_srcs.append(attr_map["src"])
+        elif tag == "script" and attr_map.get("src"):
+            self.script_srcs.append(attr_map["src"])
+        elif tag == "a" and attr_map.get("href"):
+            self.hrefs.append(attr_map["href"])
+
+
+def slug_to_html_path(lang_dir: Path, md_filename: str) -> Path:
+    if md_filename == "index.md":
+        return lang_dir / "index.html"
+    stem = md_filename[:-3]
+    return lang_dir / stem / "index.html"
+
+
+def test_legacy_docs_guide_removed() -> None:
+    assert not (ROOT_DIR / "docs" / "guide").exists(), (
+        "Legacy docs/guide directory must be removed after migration to docs/en/"
+    )
+
+
+def test_site_root_artifacts_exist() -> None:
+    assert SITE_DIR.is_dir(), "site/ directory must exist (run ./test.sh -b first)"
+    assert (SITE_DIR / "index.html").is_file()
+    assert (SITE_DIR / "guide" / "index.html").is_file()
+    assert (SITE_DIR / ".nojekyll").is_file()
+
+    cname = SITE_DIR / "CNAME"
+    assert cname.is_file()
+    assert cname.read_text(encoding="utf-8").strip() == "office.aitobox.com"
+
+
+def test_all_chapters_and_images_built_for_en_and_zh() -> None:
+    for lang in ("en", "zh"):
+        lang_site = SITE_DIR / "guide" / lang
+        assert lang_site.is_dir(), f"Missing built language directory: {lang_site}"
+
+        for md_name in CHAPTER_SLUGS:
+            html_file = slug_to_html_path(lang_site, md_name)
+            assert html_file.is_file(), f"Missing built HTML page: {html_file}"
+
+        images_dir = lang_site / "images"
+        assert images_dir.is_dir(), f"Missing built images directory: {images_dir}"
+        for img_name in EXPECTED_IMAGES:
+            img_path = images_dir / img_name
+            assert img_path.is_file(), f"Missing image in {lang}: {img_path}"
+
+
+def test_all_built_images_resolve_on_disk() -> None:
+    for lang in ("en", "zh"):
+        lang_site = SITE_DIR / "guide" / lang
+        for md_name in CHAPTER_SLUGS:
+            html_file = slug_to_html_path(lang_site, md_name)
+            content = html_file.read_text(encoding="utf-8")
+            parser = AssetExtractor()
+            parser.feed(content)
+
+            for src in parser.img_srcs:
+                if src.startswith(("http://", "https://", "data:")):
+                    continue
+                resolved = (html_file.parent / src).resolve()
+                assert resolved.is_file(), (
+                    f"Broken image src '{src}' in {html_file} (resolved to {resolved})"
+                )
+
+
+def test_header_footer_and_language_switcher_links() -> None:
+    expected_common_links = [
+        "https://apps.apple.com/app/atboffice/id6845010074",
+        "https://github.com/aitobox/ATBOffice",
+        "mailto:aitobox@outlook.com",
+        "https://www.reddit.com/r/AIToBox/",
+    ]
+
+    for lang, privacy_url in (
+        ("en", "/guide/en/privacy_policy/"),
+        ("zh", "/guide/zh/privacy_policy/"),
+    ):
+        html_file = SITE_DIR / "guide" / lang / "index.html"
+        content = html_file.read_text(encoding="utf-8")
+        parser = AssetExtractor()
+        parser.feed(content)
+
+        for url in expected_common_links:
+            assert url in parser.hrefs, f"Missing '{url}' link in {html_file}"
+
+        assert privacy_url in parser.hrefs, (
+            f"Missing footer privacy link '{privacy_url}' in {html_file}"
+        )
+        assert f"/guide/{lang}/" in parser.hrefs, (
+            f"Missing homepage/language link '/guide/{lang}/' in {html_file}"
+        )
+
+        # Ensure language-detector.js is loaded exactly once per page
+        detector_scripts = [
+            s for s in parser.script_srcs if "language-detector.js" in s
+        ]
+        assert len(detector_scripts) == 1, (
+            f"Expected language-detector.js once in {html_file}, found {detector_scripts}"
+        )
+
+
+def test_language_switcher_preserves_chapter_slug() -> None:
+    for lang in ("en", "zh"):
+        html_file = SITE_DIR / "guide" / lang / "02-quire-writer" / "index.html"
+        content = html_file.read_text(encoding="utf-8")
+        parser = AssetExtractor()
+        parser.feed(content)
+
+        assert any(
+            href.endswith("/guide/en/02-quire-writer/") for href in parser.hrefs
+        ), f"Missing EN chapter switcher href in {html_file}"
+        assert any(
+            href.endswith("/guide/zh/02-quire-writer/") for href in parser.hrefs
+        ), f"Missing ZH chapter switcher href in {html_file}"
+
+
+def test_no_template_leftovers_in_built_site() -> None:
+    for root, _, files in os.walk(SITE_DIR):
+        for fname in files:
+            if not fname.endswith((".html", ".js")):
+                continue
+            fpath = Path(root) / fname
+            text = fpath.read_text(encoding="utf-8", errors="ignore")
+            for token in FORBIDDEN_LEFTOVERS:
+                assert token not in text, f"Forbidden leftover '{token}' found in {fpath}"
+            # Ensure no raw leftover breadcrumb lines from legacy GitHub markdown
+            assert not re.search(r"Back to Handbook Home", text), (
+                f"Legacy bottom navigation text found in {fpath}"
+            )
+
+
+def test_footer_single_line_css_and_vivid_zh_titles() -> None:
+    for lang in ("en", "zh"):
+        css = (SITE_DIR / "guide" / lang / "stylesheets" / "extra.css").read_text(
+            encoding="utf-8"
+        )
+        assert re.search(r"\.md-copyright\s*\{[^}]*display:\s*flex", css, re.S), (
+            f"Expected .md-copyright display: flex in {lang} extra.css"
+        )
+        assert re.search(
+            r"\.atb-footer-custom-links\s*\{[^}]*margin-top:\s*0;", css, re.S
+        ), f"Expected .atb-footer-custom-links margin-top: 0 in {lang} extra.css"
+
+    zh_index = (SITE_DIR / "guide" / "zh" / "index.html").read_text(encoding="utf-8")
+    assert "5 分钟快速上手" in zh_index
+    assert "最初 5 分钟" not in zh_index
+

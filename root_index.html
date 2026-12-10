@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Redirecting to ATBOffice Documentation...</title>
+  <script>
+    (function () {
+      var STORAGE_KEY = 'preferred_language';
+      var SUPPORTED = ['en', 'zh'];
+
+      function normalizeCode(code) {
+        if (!code || typeof code !== 'string') return null;
+        var norm = code.toLowerCase().trim().replace(/_/g, '-');
+        if (norm === 'zh' || norm.indexOf('zh-') === 0) return 'zh';
+        if (norm === 'en' || norm.indexOf('en-') === 0) return 'en';
+        return null;
+      }
+
+      function getQueryParam(name) {
+        try {
+          var match = RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+          return match ? decodeURIComponent(match[1].replace(/\+/g, ' ')) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // Check query parameter ?lang=<code>
+      var explicitLang = normalizeCode(getQueryParam('lang'));
+      if (explicitLang && SUPPORTED.indexOf(explicitLang) !== -1) {
+        try {
+          localStorage.setItem(STORAGE_KEY, explicitLang);
+        } catch (e) {}
+        window.location.replace('/guide/' + explicitLang + '/' + window.location.search + window.location.hash);
+        return;
+      }
+
+      // Check stored preference
+      var savedPreference = null;
+      try {
+        savedPreference = normalizeCode(localStorage.getItem(STORAGE_KEY));
+      } catch (e) {}
+
+      if (savedPreference && SUPPORTED.indexOf(savedPreference) !== -1) {
+        window.location.replace('/guide/' + savedPreference + '/' + window.location.search + window.location.hash);
+        return;
+      }
+
+      // Browser detection
+      var langs = [];
+      if (navigator.languages && navigator.languages.length) {
+        langs = navigator.languages;
+      } else if (navigator.language) {
+        langs = [navigator.language];
+      } else if (navigator.userLanguage) {
+        langs = [navigator.userLanguage];
+      }
+
+      var targetLang = 'en';
+      for (var i = 0; i < langs.length; i++) {
+        var match = normalizeCode(langs[i]);
+        if (match) {
+          targetLang = match;
+          break;
+        }
+      }
+
+      window.location.replace('/guide/' + targetLang + '/' + window.location.search + window.location.hash);
+    })();
+  </script>
+  <noscript>
+    <meta http-equiv="refresh" content="0; url=/guide/en/">
+  </noscript>
+  <link rel="canonical" href="https://office.aitobox.com/guide/en/">
+</head>
+<body>
+  <p>Redirecting to ATBOffice Documentation...</p>
+  <ul>
+    <li><a href="/guide/en/">English</a></li>
+    <li><a href="/guide/zh/">简体中文</a></li>
+  </ul>
+</body>
+</html>
