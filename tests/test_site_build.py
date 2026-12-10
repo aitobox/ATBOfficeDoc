@@ -201,3 +201,30 @@ def test_footer_single_line_css_and_vivid_zh_titles() -> None:
     assert "5 分钟快速上手" in zh_index
     assert "最初 5 分钟" not in zh_index
 
+    for lang in ("en", "zh"):
+        page_html = (SITE_DIR / "guide" / lang / "index.html").read_text(
+            encoding="utf-8"
+        )
+        assert "atb-footer-bar" in page_html
+        assert "atb-footer-nav" in page_html
+        assert '<nav class="md-footer__inner' not in page_html
+
+
+def test_mobile_drawer_stacking_context_not_trapped() -> None:
+    for lang in ("en", "zh"):
+        css = (SITE_DIR / "guide" / lang / "stylesheets" / "extra.css").read_text(
+            encoding="utf-8"
+        )
+        assert not re.search(r"\.md-main\s*\{[^}]*z-index:", css, re.S), (
+            f".md-main must not set z-index in {lang} extra.css (traps mobile drawer)"
+        )
+        assert re.search(r"\.md-header\s*\{[^}]*z-index:\s*4;", css, re.S), (
+            f"Expected .md-header z-index: 4 in {lang} extra.css"
+        )
+        assert re.search(
+            r"\.md-sidebar--primary\s*\{[^}]*z-index:\s*6;", css, re.S
+        ), f"Expected mobile .md-sidebar--primary z-index: 6 in {lang} extra.css"
+        assert re.search(
+            r"\.md-overlay\s*\{[^}]*background-color:\s*rgba\(", css, re.S
+        ), f"Expected translucent rgba() .md-overlay backdrop in {lang} extra.css"
+
