@@ -190,9 +190,14 @@ def test_footer_single_line_css_and_vivid_zh_titles() -> None:
         css = (SITE_DIR / "guide" / lang / "stylesheets" / "extra.css").read_text(
             encoding="utf-8"
         )
-        assert re.search(r"\.md-copyright\s*\{[^}]*display:\s*flex", css, re.S), (
-            f"Expected .md-copyright display: flex in {lang} extra.css"
-        )
+        assert re.search(
+            r"\.atb-footer-bar\s*\{[^}]*flex-wrap:\s*nowrap\s*!important;", css, re.S
+        ), f"Expected .atb-footer-bar flex-wrap: nowrap !important in {lang} extra.css"
+        assert re.search(
+            r"\.md-copyright\s*\{[^}]*display:\s*inline-flex;[^}]*width:\s*auto\s*!important;",
+            css,
+            re.S,
+        ), f"Expected .md-copyright display: inline-flex and width: auto !important in {lang} extra.css"
         assert re.search(
             r"\.atb-footer-custom-links\s*\{[^}]*margin-top:\s*0;", css, re.S
         ), f"Expected .atb-footer-custom-links margin-top: 0 in {lang} extra.css"
