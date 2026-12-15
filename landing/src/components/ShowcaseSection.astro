@@ -1,0 +1,113 @@
+---
+import type { ShowcaseSectionConfig } from '../data/site';
+import type { ShowcaseSectionCopy } from '../i18n/types';
+import DesktopWindow from './DesktopWindow.astro';
+
+interface Props {
+  config: ShowcaseSectionConfig;
+  copy: ShowcaseSectionCopy;
+  alternateSurface?: boolean;
+  zoomHint: string;
+}
+
+const { config, copy, alternateSurface = false, zoomHint } = Astro.props;
+const defaultTab = config.tabs[0];
+const defaultTabCopy = copy.tabs[defaultTab.id];
+---
+
+<section
+  id={config.id}
+  class:list={[
+    'theme-section scroll-mt-16 border-t border-slate-200 py-20 dark:border-slate-800',
+    alternateSurface
+      ? 'bg-slate-50 dark:bg-slate-950'
+      : 'bg-white dark:bg-slate-900/60',
+  ]}
+>
+  <div class="mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-10 px-6 lg:grid-cols-12">
+    <div class:list={['lg:col-span-5', alternateSurface ? 'lg:order-2' : 'lg:order-1']}>
+      <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-office-blue dark:text-sky-400">
+        {copy.eyebrow}
+      </p>
+      <h2 class="mb-4 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-4xl">
+        {copy.title}
+      </h2>
+      <p class="mb-6 text-base leading-relaxed text-slate-600 dark:text-slate-300">
+        {copy.subtitle}
+      </p>
+
+      <ul class="mb-7 space-y-2.5 text-sm text-slate-700 dark:text-slate-200">
+        {
+          copy.highlights.map((item) => (
+            <li class="flex items-start gap-2.5">
+              <span
+                class="mt-1 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-office-green dark:bg-emerald-950/70 dark:text-emerald-400"
+                aria-hidden="true"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  width="11"
+                  height="11"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M20 6 9 17l-5-5"></path>
+                </svg>
+              </span>
+              <span>{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div
+        class="tabs-container flex flex-wrap gap-2"
+        data-target={config.targetImgId}
+        data-title-target={`title-${config.id}`}
+        role="tablist"
+        aria-label={copy.title}
+      >
+        {
+          config.tabs.map((tab, index) => {
+            const tabCopy = copy.tabs[tab.id];
+            const isActive = index === 0;
+            return (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isActive ? 'true' : 'false'}
+                class:list={[
+                  'pill-tab rounded-full px-3.5 py-1.5 text-xs font-medium transition sm:text-sm',
+                  isActive
+                    ? 'is-active'
+                    : 'bg-slate-200/80 text-slate-700 hover:bg-slate-300/80 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
+                ]}
+                data-img={tab.image}
+                data-alt={tabCopy.alt}
+                data-window-title={tabCopy.label}
+              >
+                {tabCopy.label}
+              </button>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <div class:list={['lg:col-span-7', alternateSurface ? 'lg:order-1' : 'lg:order-2']}>
+      <DesktopWindow
+        src={`/images/screenshots/${defaultTab.image}`}
+        alt={defaultTabCopy.alt}
+        imgId={config.targetImgId}
+        windowTitle={defaultTabCopy.label}
+        titleId={`title-${config.id}`}
+        priority="lazy"
+        zoomHint={zoomHint}
+      />
+    </div>
+  </div>
+</section>

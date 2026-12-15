@@ -8,6 +8,9 @@ ATBOffice isn't just a replacement for bloated office suites — it packs though
 
 Most office apps lock you into a single look. ATBOffice lets you **freely combine any of 6 color palettes with any of 3 UI layouts** — with **Live theme preview** updating every open window immediately.
 
+![Side-by-side comparison of Apple Modern HIG Ribbon and Classic Luna 2003 themes on the same Quire document](images/showcase-dual-era-ui.jpg)
+*Apple Modern HIG + Ribbon (left) meets Classic Luna 2003 (right) with crisp `@2x` HiDPI icons on the exact same document.*
+
 Open **Theme** in the Start Center (or **Tools → Theme...** in any editor):
 
 ![ATBOffice Appearance Theme Chooser with 6 color palettes and 3 layouts](images/theme-chooser.png)

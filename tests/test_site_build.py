@@ -25,6 +25,16 @@ EXPECTED_IMAGES = [
     "options-and-language.png",
     "quire-overview.png",
     "quire-ribbon.png",
+    "showcase-brand-hero.jpg",
+    "showcase-dual-era-ui.jpg",
+    "showcase-editors-engine.jpg",
+    "showcase-engine-locales.jpg",
+    "showcase-lectern-parity.jpg",
+    "showcase-ledger-formulas.jpg",
+    "showcase-quire-command-bar.jpg",
+    "showcase-quire-deep-editing.jpg",
+    "showcase-suite-overview.jpg",
+    "start-center-ledger-templates.jpg",
     "start-center-recent.png",
     "start-center-templates.png",
     "theme-chooser.png",
@@ -142,8 +152,11 @@ def test_header_footer_and_language_switcher_links() -> None:
         assert privacy_url in parser.hrefs, (
             f"Missing footer privacy link '{privacy_url}' in {html_file}"
         )
+        assert f"/{lang}/" in parser.hrefs, (
+            f"Missing landing homepage logo link '/{lang}/' in {html_file}"
+        )
         assert f"/guide/{lang}/" in parser.hrefs, (
-            f"Missing homepage/language link '/guide/{lang}/' in {html_file}"
+            f"Missing language switcher link '/guide/{lang}/' in {html_file}"
         )
 
         # Ensure language-detector.js is loaded exactly once per page
@@ -232,4 +245,66 @@ def test_mobile_drawer_stacking_context_not_trapped() -> None:
         assert re.search(
             r"\.md-overlay\s*\{[^}]*background-color:\s*rgba\(", css, re.S
         ), f"Expected translucent rgba() .md-overlay backdrop in {lang} extra.css"
+
+
+def test_landing_pages_assets_links_and_seo() -> None:
+    for static_asset in (
+        "favicon.svg",
+        "images/app-icon.svg",
+        "robots.txt",
+        "sitemap-index.xml",
+    ):
+        assert (SITE_DIR / static_asset).is_file(), f"Missing landing asset: {static_asset}"
+
+    expected_links = [
+        "https://apps.apple.com/app/atboffice/id6845010074",
+        "https://github.com/aitobox/ATBOffice",
+        "https://github.com/aitobox/ATBOffice/releases/latest",
+        "mailto:aitobox@outlook.com",
+        "https://www.reddit.com/r/AIToBox/",
+    ]
+
+    for lang in ("en", "zh"):
+        page_path = SITE_DIR / lang / "index.html"
+        assert page_path.is_file(), f"Missing built landing page: {page_path}"
+
+        privacy_redirect = SITE_DIR / lang / "privacy_policy" / "index.html"
+        assert privacy_redirect.is_file(), f"Missing privacy redirect: {privacy_redirect}"
+        assert f"/guide/{lang}/privacy_policy/" in privacy_redirect.read_text(encoding="utf-8")
+
+        html = page_path.read_text(encoding="utf-8")
+        parser = AssetExtractor()
+        parser.feed(html)
+
+        # All landing images resolve on disk
+        assert parser.img_srcs, f"Expected images in {page_path}"
+        for src in parser.img_srcs:
+            if src.startswith(("http://", "https://", "data:")):
+                continue
+            resolved = (
+                (SITE_DIR / src.lstrip("/")).resolve()
+                if src.startswith("/")
+                else (page_path.parent / src).resolve()
+            )
+            assert resolved.is_file(), (
+                f"Broken landing image src '{src}' in {page_path} (resolved to {resolved})"
+            )
+
+        for url in expected_links:
+            assert url in parser.hrefs, f"Missing '{url}' link in {page_path}"
+
+        assert f"/guide/{lang}/" in parser.hrefs, f"Missing guide link '/guide/{lang}/' in {page_path}"
+        assert f"/guide/{lang}/01-first-5-minutes/" in parser.hrefs, (
+            f"Missing quick start link in {page_path}"
+        )
+        assert f"/guide/{lang}/privacy_policy/" in parser.hrefs, (
+            f"Missing privacy policy link in {page_path}"
+        )
+
+        # SEO hreflang & anti-FOUC theme check
+        assert 'hreflang="en" href="https://office.aitobox.com/en/"' in html
+        assert 'hreflang="zh-Hans" href="https://office.aitobox.com/zh/"' in html
+        assert 'hreflang="x-default" href="https://office.aitobox.com/en/"' in html
+        assert "localStorage.getItem('theme')" in html
+
 

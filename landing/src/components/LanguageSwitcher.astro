@@ -1,0 +1,65 @@
+---
+import { LOCALES, getLocaleMeta, type LocaleCode } from '../data/site';
+
+interface Props {
+  lang: LocaleCode;
+  ariaLabel: string;
+  id?: string;
+}
+
+const { lang, ariaLabel, id } = Astro.props;
+const currentLocale = getLocaleMeta(lang);
+---
+
+<details class="lang-dropdown relative inline-block shrink-0" id={id}>
+  <summary
+    aria-label={ariaLabel}
+    class="inline-flex cursor-pointer list-none select-none items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 transition hover:border-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-400"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      width="15"
+      height="15"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path
+        d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2.1l1.1-3h4.7l1.1 3h2.1L18.5 10zm-2.62 7l1.62-4.41L19.12 17h-3.24z"
+      ></path>
+    </svg>
+    <span>{currentLocale.nativeName}</span>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      width="12"
+      height="12"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M7 10l5 5 5-5z"></path>
+    </svg>
+  </summary>
+  <div
+    class="absolute right-0 top-[calc(100%+8px)] z-50 flex min-w-[144px] flex-col rounded-xl border border-slate-900/10 bg-white/95 py-1.5 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-800/95"
+    role="menu"
+  >
+    {
+      LOCALES.map((loc) => (
+        <a
+          href={`/${loc.code}/`}
+          data-lang={loc.code}
+          role="menuitem"
+          class:list={[
+            'lang-item flex items-center justify-between px-4 py-2 text-sm no-underline transition',
+            loc.code === lang
+              ? 'bg-sky-50 font-semibold text-office-blue dark:bg-sky-950/60 dark:text-sky-400'
+              : 'text-slate-800 hover:bg-slate-100 hover:text-office-blue dark:text-slate-100 dark:hover:bg-slate-700 dark:hover:text-sky-400',
+          ]}
+        >
+          <span>{loc.nativeName}</span>
+        </a>
+      ))
+    }
+  </div>
+</details>

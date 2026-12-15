@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://office.aitobox.com/sitemap-index.xml

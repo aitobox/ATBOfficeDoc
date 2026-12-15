@@ -51,6 +51,9 @@ Can't remember where "Page Numbers", "Freeze Panes", or "Export to PDF" lives? D
 2. Type a plain word like `table`, `pdf`, `theme`, or `sort`.
 3. Click the matching result — or press `Enter` — to run the command right away.
 
+![Quire window close-up showing quick-access Save and Undo controls, Ribbon UI, and the top-right command search bar](images/showcase-quire-command-bar.jpg)
+*Quire in Apple Modern HIG + Ribbon mode: instant Save/Undo controls on the top left and `Alt+Q` command search on the top right.*
+
 > [!TIP]
 > Press **`F1`** anytime to open the built-in searchable **Help** window, completely offline.
 

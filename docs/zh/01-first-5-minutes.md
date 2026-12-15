@@ -51,6 +51,9 @@
 2. 敲一个大白话关键词，比如 `table` / `表格`、`pdf`、`theme` / `主题` 或 `sort` / `排序`。
 3. 点选匹配结果 —— 或者直接敲 `Enter` —— 命令立刻执行。
 
+![Quire 窗口顶部展示保存撤销快捷按钮、Ribbon 功能区与右上角命令搜索框](images/showcase-quire-command-bar.jpg)
+*Apple 现代 HIG + Ribbon 布局下的 Quire：左上角随手保存与撤销，右上角随时用 `Alt+Q` 搜索任意命令。*
+
 > [!TIP]
 > 任何时候按一下 **`F1`** 都能呼出内置的可搜索 **帮助** 窗口，断网也能查。
 

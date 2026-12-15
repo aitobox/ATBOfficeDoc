@@ -1,0 +1,336 @@
+---
+import { SHOWCASE_SECTIONS, type LocaleCode } from '../data/site';
+import { getCopy } from '../i18n';
+import Layout from '../layouts/Layout.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import PromiseBar from './PromiseBar.astro';
+import WhyATBOffice from './WhyATBOffice.astro';
+import ShowcaseSection from './ShowcaseSection.astro';
+import DownloadSection from './DownloadSection.astro';
+import ConversionBanner from './ConversionBanner.astro';
+import Footer from './Footer.astro';
+import Lightbox from './Lightbox.astro';
+
+interface Props {
+  lang: LocaleCode;
+}
+
+const { lang } = Astro.props;
+const copy = getCopy(lang);
+---
+
+<Layout lang={lang} title={copy.meta.title} description={copy.meta.description}>
+  <Header lang={lang} copy={copy.header} />
+
+  <main>
+    <Hero lang={lang} copy={copy.hero} zoomHint={copy.lightbox.zoomHint} />
+    <PromiseBar copy={copy.promiseBar} />
+    <WhyATBOffice copy={copy.why} />
+    {
+      SHOWCASE_SECTIONS.map((section, index) => (
+        <ShowcaseSection
+          config={section}
+          copy={copy.sections[section.id]}
+          alternateSurface={index % 2 === 1}
+          zoomHint={copy.lightbox.zoomHint}
+        />
+      ))
+    }
+    <DownloadSection lang={lang} copy={copy.download} />
+    <ConversionBanner lang={lang} copy={copy.conversion} />
+  </main>
+
+  <Footer lang={lang} copy={copy.footer} />
+  <Lightbox copy={copy.lightbox} />
+
+  <script is:inline>
+    (function () {
+      'use strict';
+
+      // 1. Two-state theme toggle (reverts to system default when matching OS preference)
+      var mediaQuery =
+        window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getStoredTheme() {
+        try {
+          var v = localStorage.getItem('theme');
+          return v === 'dark' || v === 'light' ? v : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function applyTheme(stored) {
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) {
+          meta.setAttribute('content', stored || 'light dark');
+        }
+        var systemDark = Boolean(mediaQuery && mediaQuery.matches);
+        var isDark = stored ? stored === 'dark' : systemDark;
+        document.documentElement.classList.toggle('dark', isDark);
+      }
+
+      document.querySelectorAll('.theme-toggle-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var currentDark = document.documentElement.classList.contains('dark');
+          var targetScheme = currentDark ? 'light' : 'dark';
+          var systemScheme = mediaQuery && mediaQuery.matches ? 'dark' : 'light';
+          if (targetScheme === systemScheme) {
+            try {
+              localStorage.removeItem('theme');
+            } catch (_) {}
+            applyTheme(null);
+          } else {
+            try {
+              localStorage.setItem('theme', targetScheme);
+            } catch (_) {}
+            applyTheme(targetScheme);
+          }
+        });
+      });
+
+      if (mediaQuery && mediaQuery.addEventListener) {
+        mediaQuery.addEventListener('change', function () {
+          if (!getStoredTheme()) {
+            applyTheme(null);
+          }
+        });
+      }
+
+      window.addEventListener('storage', function (e) {
+        if (e.key === 'theme') {
+          applyTheme(getStoredTheme());
+        }
+      });
+
+      // 2. Client OS detection for Hero CTA & Download card highlight
+      function detectDesktopOS() {
+        var ua = (navigator.userAgent || '').toLowerCase();
+        var uad = navigator['userAgentData'];
+        var plat = (
+          (uad && uad.platform) ||
+          navigator['platform'] ||
+          ''
+        ).toLowerCase();
+        var combined = plat + ' ' + ua;
+        if (/iphone|ipad|ipod|android/.test(combined)) {
+          return null;
+        }
+        if (/mac/.test(plat) || /macintosh|mac os x/.test(ua)) {
+          return 'macos';
+        }
+        if (/win/.test(plat) || /windows/.test(ua)) {
+          return 'windows';
+        }
+        if (/linux|x11/.test(plat) || /linux/.test(ua)) {
+          return 'linux';
+        }
+        return null;
+      }
+
+      var detectedOS = detectDesktopOS();
+      if (detectedOS) {
+        var heroCta = document.getElementById('hero-primary-cta');
+        var heroCtaLabel = document.getElementById('hero-primary-cta-label');
+        var heroSubtext = document.getElementById('hero-os-subtext');
+        var heroSubtextMsg = document.getElementById('hero-os-subtext-msg');
+
+        if (heroCta && heroCtaLabel) {
+          var osUrl = heroCta.getAttribute('data-' + detectedOS + '-url');
+          var osLabel = heroCta.getAttribute('data-' + detectedOS + '-label');
+          if (osUrl && osLabel) {
+            heroCta.setAttribute('href', osUrl);
+            heroCta.setAttribute('target', '_blank');
+            heroCta.setAttribute('rel', 'noopener noreferrer');
+            heroCtaLabel.textContent = osLabel;
+            if (heroSubtext && heroSubtextMsg) {
+              var prefix = heroSubtext.getAttribute('data-detected-prefix');
+              if (prefix) {
+                heroSubtextMsg.textContent = prefix;
+              }
+            }
+          }
+        }
+
+        var osCard = document.querySelector('.download-card[data-platform="' + detectedOS + '"]');
+        if (osCard) {
+          osCard.classList.add('is-detected');
+          var badge = osCard.querySelector('.detected-badge');
+          if (badge) {
+            badge.classList.remove('hidden');
+          }
+        }
+      }
+
+      // 3. Pill-tab screenshot switcher (Hero 3-app preview + Showcase sections)
+      document.querySelectorAll('.tabs-container').forEach(function (container) {
+        var targetImgId = container.getAttribute('data-target');
+        var targetImg = targetImgId ? document.getElementById(targetImgId) : null;
+        if (!targetImg) return;
+
+        var captionId = container.getAttribute('data-caption-target');
+        var captionEl = captionId ? document.getElementById(captionId) : null;
+        var titleId = container.getAttribute('data-title-target');
+        var titleEl = titleId ? document.getElementById(titleId) : null;
+
+        var buttons = container.querySelectorAll('.pill-tab');
+        buttons.forEach(function (btn) {
+          var imgName = btn.getAttribute('data-img');
+          if (imgName) {
+            var preloader = new Image();
+            preloader.src = '/images/screenshots/' + imgName;
+          }
+
+          btn.addEventListener('click', function () {
+            buttons.forEach(function (other) {
+              other.classList.remove('is-active');
+              other.setAttribute('aria-selected', 'false');
+              other.classList.add(
+                'bg-slate-200/80',
+                'text-slate-700',
+                'dark:bg-slate-800',
+                'dark:text-slate-300'
+              );
+            });
+            btn.classList.add('is-active');
+            btn.setAttribute('aria-selected', 'true');
+            btn.classList.remove(
+              'bg-slate-200/80',
+              'text-slate-700',
+              'dark:bg-slate-800',
+              'dark:text-slate-300'
+            );
+
+            var nextSrc = '/images/screenshots/' + btn.getAttribute('data-img');
+            var nextAlt = btn.getAttribute('data-alt') || btn.textContent || '';
+            var nextCaption = btn.getAttribute('data-caption');
+            var nextTitle = btn.getAttribute('data-window-title');
+
+            if (captionEl && nextCaption) {
+              captionEl.textContent = nextCaption;
+            }
+            if (titleEl && nextTitle) {
+              titleEl.textContent = nextTitle;
+            }
+
+            targetImg.style.opacity = '0.45';
+            window.setTimeout(function () {
+              targetImg.setAttribute('src', nextSrc);
+              targetImg.setAttribute('alt', nextAlt);
+              targetImg.style.opacity = '1';
+            }, 130);
+          });
+        });
+      });
+
+      // 4. Native <dialog closedby="any"> Lightbox + light-dismiss fallback
+      var lightbox = document.getElementById('lightbox');
+      var lightboxImg = document.getElementById('lightbox-img');
+      if (lightbox && lightboxImg && typeof lightbox.showModal === 'function') {
+        document.querySelectorAll('.gallery-trigger').forEach(function (trigger) {
+          trigger.addEventListener('click', function () {
+            var img = trigger.querySelector('.gallery-img');
+            if (!img) return;
+            lightboxImg.setAttribute('src', img.getAttribute('src') || '');
+            lightboxImg.setAttribute('alt', img.getAttribute('alt') || '');
+            lightbox.showModal();
+          });
+        });
+
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          var isOutside = function (e) {
+            var r = lightbox.getBoundingClientRect();
+            return (
+              e.clientX < r.left ||
+              e.clientX > r.right ||
+              e.clientY < r.top ||
+              e.clientY > r.bottom
+            );
+          };
+          var pressedOutside = false;
+          lightbox.addEventListener('pointerdown', function (e) {
+            pressedOutside = isOutside(e);
+          });
+          lightbox.addEventListener('pointerup', function (e) {
+            if (pressedOutside && isOutside(e)) {
+              lightbox.close();
+            }
+          });
+        }
+      }
+
+      // 5. Language preference persistence & outside-click / Escape closing
+      document.querySelectorAll('.lang-item').forEach(function (item) {
+        item.addEventListener('click', function () {
+          var chosen = item.getAttribute('data-lang');
+          if (chosen) {
+            try {
+              localStorage.setItem('preferred_language', chosen);
+            } catch (_) {}
+          }
+        });
+      });
+
+      var dropdowns = document.querySelectorAll('.lang-dropdown');
+      if (dropdowns.length > 0) {
+        document.addEventListener('click', function (e) {
+          dropdowns.forEach(function (dd) {
+            if (dd.hasAttribute('open') && !dd.contains(e.target)) {
+              dd.removeAttribute('open');
+            }
+          });
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            dropdowns.forEach(function (dd) {
+              if (dd.hasAttribute('open')) {
+                dd.removeAttribute('open');
+              }
+            });
+          }
+        });
+      }
+
+      // 6. Mobile navigation drawer
+      var mobileBtn = document.getElementById('mobile-menu-btn');
+      var mobileMenu = document.getElementById('mobile-menu');
+      if (mobileBtn && mobileMenu) {
+        mobileBtn.addEventListener('click', function () {
+          var isHidden = mobileMenu.classList.toggle('hidden');
+          mobileMenu.classList.toggle('flex', !isHidden);
+          mobileBtn.setAttribute('aria-expanded', String(!isHidden));
+        });
+        mobileMenu.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            mobileMenu.classList.add('hidden');
+            mobileMenu.classList.remove('flex');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // 7. ScrollSpy highlighting active desktop nav section
+      var sections = document.querySelectorAll('.theme-section');
+      var navLinks = document.querySelectorAll('.desktop-nav a[data-spy="true"]');
+      if ('IntersectionObserver' in window && sections.length > 0 && navLinks.length > 0) {
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                var id = entry.target.getAttribute('id');
+                navLinks.forEach(function (link) {
+                  link.classList.toggle('is-active', link.getAttribute('href') === '#' + id);
+                });
+              }
+            });
+          },
+          { rootMargin: '-25% 0px -55% 0px', threshold: 0.1 }
+        );
+        sections.forEach(function (section) {
+          observer.observe(section);
+        });
+      }
+    })();
+  </script>
+</Layout>

@@ -128,7 +128,26 @@ fi
 rm -rf site
 mkdir -p site
 
-# Multi-config or single config build
+# 1. Build Astro bilingual landing page (if landing/ subproject exists)
+if [ -d "landing" ]; then
+    if ! command -v npm &> /dev/null; then
+        echo -e "${RED}Error:${NC} 'npm' command not found. Node.js 22+ is required to build landing/."
+        exit 1
+    fi
+
+    if [ ! -d "landing/node_modules" ]; then
+        echo -e "${BLUE}==>${NC} ${BOLD}Installing landing page dependencies...${NC}"
+        npm --prefix landing ci || npm --prefix landing install
+    fi
+
+    echo -e "${BLUE}==>${NC} ${BOLD}Validating & building Astro landing page...${NC}"
+    npm --prefix landing run test:data
+    npm --prefix landing run build
+
+    cp -R landing/dist/. site/
+fi
+
+# 2. Multi-config Zensical documentation build -> site/guide/<lang>/
 CONFIG_FILES=()
 for f in zensical*.toml; do
     if [ -f "$f" ]; then
@@ -147,11 +166,14 @@ for cfg in "${CONFIG_FILES[@]}"; do
     zensical build -f "$cfg"
 done
 
-# Copy root_index.html to site/index.html and site/guide/index.html
+# 3. Copy root_index.html, guide_index.html, CNAME, and create .nojekyll for GitHub Pages compatibility
 if [ -f "root_index.html" ] && [ -d "site" ]; then
     cp root_index.html site/index.html
+fi
+
+if [ -f "guide_index.html" ] && [ -d "site" ]; then
     mkdir -p site/guide
-    cp root_index.html site/guide/index.html
+    cp guide_index.html site/guide/index.html
 fi
 
 # Copy CNAME and create .nojekyll for GitHub Pages compatibility

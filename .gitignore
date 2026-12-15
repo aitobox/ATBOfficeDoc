@@ -6,3 +6,7 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
+landing/node_modules/
+landing/dist/
+landing/.astro/
+landing/public/images/screenshots/

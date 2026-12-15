@@ -7,8 +7,8 @@ It speaks native Microsoft Office formats (`.docx`, `.xlsx`, `.pptx`, and legacy
 > [!TIP]
 > **New to ATBOffice?** Jump straight into **[Chapter 1: Your First 5 Minutes →](01-first-5-minutes.md)** to go from opening the Start Center to saving your first polished file.
 
-![ATBOffice Start Center showing recent documents across Quire, Ledger, and Lectern](images/start-center-recent.png)
-*The Start Center brings your recent files, 22 ready-to-use templates, and theme/language settings together in one calm hub.*
+![ATBOffice cross-platform native desktop suite showcasing Apple Modern HIG and Classic Luna themes](images/showcase-brand-hero.jpg)
+*ATBOffice ships natively for macOS (Mac App Store `.pkg` & DMG), Linux (AppImage), and Windows x64 — uniting Apple Modern HIG and Classic Luna in one suite.*
 
 ---
 
@@ -30,6 +30,9 @@ Not sure which button to click? Pick what you want to make:
 | **Write a letter, resume, agenda, or report** | **Quire** *(Word Processor)* | `.docx`, Markdown, PDF export | [Chapter 2: Quire →](02-quire-writer.md) |
 | **Track a budget, build formulas, or analyze numbers** | **Ledger** *(Spreadsheet)* | `.xlsx`, legacy `.xls` | [Chapter 3: Ledger →](03-ledger-spreadsheet.md) |
 | **Design slides and present full-screen** | **Lectern** *(Presentations)* | `.pptx`, PDF export | [Chapter 4: Lectern →](04-lectern-presentations.md) |
+
+![ATBOffice Feature Console overview showing Quire Writer, Ledger Sheets, and Lectern Slides](images/showcase-suite-overview.jpg)
+*Three native editors, 520+ spreadsheet formula functions, and 9 live UI languages — all inside one modular desktop suite.*
 
 ---
 

@@ -23,6 +23,9 @@
 - **Smart Auto-Fill**: Drag the small handle at the bottom-right corner of a selected cell to continue dates, days of the week, numbered sequences, or copy formulas down a whole column in one swipe.
 - **In-cell rich text & formatting**: Highlight important totals with custom fonts, accounting/currency formats, percentages, and dates.
 
+![Ledger formula engine showcase displaying live reference shifting, F4 assist, and live charts](images/showcase-ledger-formulas.jpg)
+*Powered by 520+ formula functions with live reference shifting, `F4` reference-toggling assist, live charts, and worksheet protection.*
+
 ---
 
 ## Organize, Visualize & Analyze
@@ -49,3 +52,6 @@ Find all of these in **Start Center → Template Gallery**:
 
 - **Finance & Billing**: *Loan Amortization Schedule*, *Personal Monthly Budget*, *Travel Expense Report*, *Sales Invoice*
 - **Work & Planning**: *Time Card*, *Project Task Tracker*, *Shopping List*, *Weekly schedule*
+
+![ATBOffice Start Center Template Gallery showing built-in Ledger spreadsheet templates](images/start-center-ledger-templates.jpg)
+*Browse Ledger templates directly in the Start Center Template Gallery — from blank workbooks to loan schedules, expense reports, monthly budgets, and task trackers.*

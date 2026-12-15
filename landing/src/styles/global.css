@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light dark;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Native details language dropdown marker reset */
+.lang-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Native modal Lightbox scroll containment & backdrop */
+dialog#lightbox:modal {
+  overscroll-behavior: contain;
+  max-width: 92vw;
+  max-height: 92vh;
+  background: transparent;
+  border: none;
+  padding: 0;
+  overflow: visible;
+}
+
+dialog#lightbox::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Active pill tab and nav ScrollSpy hooks */
+.pill-tab.is-active {
+  background-color: #0f172a;
+  color: #ffffff;
+}
+
+.dark .pill-tab.is-active {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+.desktop-nav a.is-active {
+  color: #2b66c5;
+}
+
+.dark .desktop-nav a.is-active {
+  color: #60a5fa;
+}
+
+/* Highlighted current-OS download card */
+.download-card.is-detected {
+  border-color: #2b66c5;
+  box-shadow: 0 18px 40px -18px rgba(43, 102, 197, 0.35);
+}
+
+.dark .download-card.is-detected {
+  border-color: #5393ee;
+  box-shadow: 0 18px 40px -18px rgba(83, 147, 238, 0.3);
+}

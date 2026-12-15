@@ -1,0 +1,122 @@
+---
+import { SITE, type LocaleCode } from '../data/site';
+import type { LandingCopy } from '../i18n/types';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  lang: LocaleCode;
+  copy: LandingCopy['header'];
+}
+
+const { lang, copy } = Astro.props;
+const guideUrl = `/guide/${lang}/`;
+const navItems = [
+  { href: '#apps', label: copy.nav.apps, spy: true },
+  { href: '#themes', label: copy.nav.themes, spy: true },
+  { href: '#features', label: copy.nav.features, spy: true },
+  { href: '#download', label: copy.nav.download, spy: true },
+  { href: guideUrl, label: copy.nav.guide, spy: false },
+];
+---
+
+<header
+  class="fixed left-0 top-0 z-40 w-full border-b border-slate-900/10 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/85"
+>
+  <div class="mx-auto flex max-w-[1360px] items-center justify-between gap-3 px-5 py-2.5">
+    <a
+      href={`/${lang}/`}
+      class="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-bold tracking-tight text-slate-900 no-underline dark:text-slate-50"
+    >
+      <img src="/images/app-icon.svg" alt="" width="26" height="26" class="h-[26px] w-[26px] rounded-md" />
+      <span>{SITE.brandName}</span>
+      <span
+        class="hidden rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300 sm:inline-block"
+      >
+        {copy.platformPill}
+      </span>
+    </a>
+
+    <nav class="desktop-nav hidden items-center gap-5 lg:flex" aria-label="Primary">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            data-spy={item.spy ? 'true' : undefined}
+            class="whitespace-nowrap text-[13px] font-medium text-slate-600 no-underline transition hover:text-office-blue dark:text-slate-300 dark:hover:text-sky-400"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="hidden shrink-0 items-center gap-2 lg:flex">
+      <LanguageSwitcher lang={lang} ariaLabel={copy.selectLanguageAria} id="landing-lang-switcher" />
+      <ThemeToggle
+        ariaLabel={copy.themeToggleAria}
+        switchToDarkLabel={copy.switchToDarkLabel}
+        switchToLightLabel={copy.switchToLightLabel}
+      />
+      <a
+        href="#download"
+        class="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-office-blue px-4 py-1.5 text-xs font-semibold text-white no-underline shadow-sm transition hover:bg-office-blue-hover"
+      >
+        {copy.downloadCta}
+      </a>
+    </div>
+
+    <div class="flex items-center gap-2 lg:hidden">
+      <ThemeToggle
+        ariaLabel={copy.themeToggleAria}
+        switchToDarkLabel={copy.switchToDarkLabel}
+        switchToLightLabel={copy.switchToLightLabel}
+      />
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        aria-label={copy.menuAria}
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-xl leading-none text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+      >
+        &#9776;
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="mobile-menu"
+    class="hidden flex-col gap-5 border-t border-slate-900/10 bg-white/95 px-6 py-5 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/95 lg:hidden"
+  >
+    <nav class="flex flex-col items-start gap-3" aria-label="Mobile navigation">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class="text-sm font-medium text-slate-700 no-underline transition hover:text-office-blue dark:text-slate-200 dark:hover:text-sky-400"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="flex flex-col gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+      <a
+        href="#download"
+        class="inline-flex w-full items-center justify-center rounded-full bg-office-blue px-4 py-2.5 text-sm font-semibold text-white no-underline hover:bg-office-blue-hover"
+      >
+        {copy.downloadCta}
+      </a>
+      <div class="flex items-center justify-between pt-1">
+        <LanguageSwitcher lang={lang} ariaLabel={copy.selectLanguageAria} />
+        <a
+          href={guideUrl}
+          class="text-sm font-medium text-slate-600 no-underline hover:text-office-blue dark:text-slate-300"
+        >
+          {copy.nav.guide}
+        </a>
+      </div>
+    </div>
+  </div>
+</header>

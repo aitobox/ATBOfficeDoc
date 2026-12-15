@@ -12,6 +12,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 EN_DETECTOR = ROOT_DIR / "docs" / "en" / "javascripts" / "language-detector.js"
 ZH_DETECTOR = ROOT_DIR / "docs" / "zh" / "javascripts" / "language-detector.js"
 ROOT_INDEX = ROOT_DIR / "root_index.html"
+GUIDE_INDEX = ROOT_DIR / "guide_index.html"
 SITE_DIR = ROOT_DIR / "site"
 
 
@@ -32,8 +33,25 @@ def test_language_detector_files_match_and_target_en_zh_only() -> None:
         assert forbidden not in en_code, f"Unexpected '{forbidden}' in language-detector.js"
 
 
-def test_root_index_html_targets_guide_en_and_zh() -> None:
+def test_root_index_html_targets_landing_en_and_zh() -> None:
     html = ROOT_INDEX.read_text(encoding="utf-8")
+    assert "Redirecting to ATBOffice..." in html
+    assert 'href="https://office.aitobox.com/en/"' in html
+    assert 'content="0; url=/en/"' in html
+    assert "'/' + targetLang + '/'" in html
+    assert "'/' + explicitLang + '/'" in html
+    assert 'href="/en/"' in html
+    assert 'href="/zh/"' in html
+
+    for forbidden in ("ATBCmder", "cmder.aitobox.com", "ATBPlayer", "player.aitobox.com", "zh-hant", "zh-tw"):
+        assert forbidden not in html, f"Unexpected '{forbidden}' in root_index.html"
+
+    # Built root copy must match root_index.html
+    assert (SITE_DIR / "index.html").read_text(encoding="utf-8") == html
+
+
+def test_guide_index_html_targets_guide_en_and_zh() -> None:
+    html = GUIDE_INDEX.read_text(encoding="utf-8")
     assert "ATBOffice Documentation" in html
     assert 'href="https://office.aitobox.com/guide/en/"' in html
     assert 'content="0; url=/guide/en/"' in html
@@ -43,10 +61,9 @@ def test_root_index_html_targets_guide_en_and_zh() -> None:
     assert 'href="/guide/zh/"' in html
 
     for forbidden in ("ATBCmder", "cmder.aitobox.com", "ATBPlayer", "player.aitobox.com", "zh-hant", "zh-tw"):
-        assert forbidden not in html, f"Unexpected '{forbidden}' in root_index.html"
+        assert forbidden not in html, f"Unexpected '{forbidden}' in guide_index.html"
 
-    # Built copies must match root_index.html
-    assert (SITE_DIR / "index.html").read_text(encoding="utf-8") == html
+    # Built guide root copy must match guide_index.html
     assert (SITE_DIR / "guide" / "index.html").read_text(encoding="utf-8") == html
 
 

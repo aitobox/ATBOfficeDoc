@@ -49,7 +49,7 @@ features    = [
 
 [project.extra]
 multilingual = true
-homepage = "/guide/en/"
+homepage = "/en/"
 alternate = [
   { name = "English", link = "/guide/en/", lang = "en" },
   { name = "简体中文", link = "/guide/zh/", lang = "zh" }

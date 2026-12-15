@@ -1,0 +1,31 @@
+---
+import type { LandingCopy } from '../i18n/types';
+
+interface Props {
+  copy: LandingCopy['lightbox'];
+}
+
+const { copy } = Astro.props;
+const dialogExtras = { closedby: 'any' } as Record<string, string>;
+---
+
+<dialog id="lightbox" aria-label={copy.dialogAria} {...dialogExtras}>
+  <div class="relative flex flex-col items-end">
+    <form method="dialog" class="mb-2">
+      <button
+        type="submit"
+        id="lightbox-close"
+        aria-label={copy.closeAria}
+        class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-900/80 text-2xl leading-none text-white transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+      >
+        &times;
+      </button>
+    </form>
+    <img
+      src=""
+      alt=""
+      id="lightbox-img"
+      class="max-h-[84vh] max-w-[90vw] rounded-xl shadow-2xl"
+    />
+  </div>
+</dialog>

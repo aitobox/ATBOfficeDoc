@@ -1,0 +1,80 @@
+---
+import { SITE, type LocaleCode } from '../data/site';
+import type { LandingCopy } from '../i18n/types';
+
+interface Props {
+  lang: LocaleCode;
+  copy: LandingCopy['footer'];
+}
+
+const { lang, copy } = Astro.props;
+const guideUrl = `/guide/${lang}/`;
+const quickStartUrl = `/guide/${lang}/01-first-5-minutes/`;
+const privacyUrl = `/guide/${lang}/privacy_policy/`;
+const holderIndex = copy.copyright.indexOf(SITE.copyrightHolder);
+const hasHolder = holderIndex !== -1;
+const copyrightBefore = hasHolder ? copy.copyright.slice(0, holderIndex) : copy.copyright;
+const copyrightAfter = hasHolder
+  ? copy.copyright.slice(holderIndex + SITE.copyrightHolder.length)
+  : '';
+---
+
+<footer class="border-t border-white/10 bg-slate-950 py-10 text-center text-sm text-slate-400">
+  <div
+    class="mx-auto flex max-w-[1160px] flex-col items-center justify-between gap-4 px-6 md:flex-row"
+  >
+    <p class="m-0 text-sm text-slate-400">
+      {
+        hasHolder ? (
+          <>{copyrightBefore}<a
+            href={SITE.copyrightUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-slate-300 no-underline transition hover:text-white hover:underline"
+          >{SITE.copyrightHolder}</a>{copyrightAfter}</>
+        ) : (
+          copy.copyright
+        )
+      }
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-5">
+      <a href={guideUrl} class="text-slate-300 no-underline transition hover:text-white hover:underline">
+        {copy.userGuide}
+      </a>
+      <a
+        href={quickStartUrl}
+        class="text-slate-300 no-underline transition hover:text-white hover:underline"
+      >
+        {copy.quickStart}
+      </a>
+      <a
+        href={SITE.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-slate-300 no-underline transition hover:text-white hover:underline"
+      >
+        {copy.github}
+      </a>
+      <a
+        href={SITE.forumUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-slate-300 no-underline transition hover:text-white hover:underline"
+      >
+        {copy.communityForum}
+      </a>
+      <a
+        href={`mailto:${SITE.contactEmail}`}
+        class="text-slate-300 no-underline transition hover:text-white hover:underline"
+      >
+        {copy.contact}
+      </a>
+      <a
+        href={privacyUrl}
+        class="text-slate-300 no-underline transition hover:text-white hover:underline"
+      >
+        {copy.privacyPolicy}
+      </a>
+    </div>
+  </div>
+</footer>
