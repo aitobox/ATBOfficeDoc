@@ -131,6 +131,50 @@ Because ATBOffice creates a **brand-new security token every time the MCP server
 
 ---
 
+## Real-World Example: Turning a 20-Slide Holiday Deck into a Brand-New Theme
+
+To see what this looks like in everyday work, here is a real example: you already have a nicely designed 20-slide **Mid-Autumn Festival** deck (`传统节日中秋节民俗介绍PPT模板.pptx`) with polished layouts and animations, and you want to reuse its design for a brand-new **National Day** deck (`欢度国庆节主题介绍.pptx`) — **without touching the original file**.
+
+Doing that by hand (rewriting 20 slides, finding matching illustrations, removing white backgrounds, and fixing alignment) usually takes hours. With ATBOffice MCP, it takes just a couple of plain-English (or plain-Chinese) messages:
+
+1. **Open your template and check that the AI can see it**
+
+   Open the original Mid-Autumn PPT in ATBOffice with the MCP server running, then send a simple check:
+
+   > *"Connect to ATBOffice MCP and tell me what documents I currently have open."*
+
+   The AI immediately reports the exact filename and location, confirming the connection is live.
+
+2. **Tell the AI what to change and pick a few quick choices**
+
+   Send your goal in plain language:
+
+   > *"Use this as a template to create a new PPTX changing the theme from Mid-Autumn Festival to National Day."*
+
+   Instead of guessing blindly, the AI reads all 20 slides first, spots the calligraphy graphics and rabbit/mooncake illustrations, and asks 3 quick multiple-choice questions: **how thoroughly to replace the artwork**, **what writing style you prefer** (such as general cultural intro), and **where to save the new copy**. Just click your answers.
+
+3. **Watch it build the new deck, spot-check every page, and save**
+
+   The AI makes a copy and opens a **brand-new Lectern window** for `欢度国庆节主题介绍.pptx`, leaving your original template untouched. Right before your eyes, all 20 slides transform:
+
+   - The cover calligraphy swaps from the Mid-Autumn title to **「欢度国庆」**, backed by warm golden-red clouds and a subtle Tiananmen silhouette;
+   - Every rabbit and mooncake illustration is replaced with matching transparent-background National Day artwork (Tiananmen & Huabiao pillar, lanterns & peace dove, giant flower basket, cheering families & fireworks, Great Wall & high-speed train);
+   - All 20 slides of copy are rewritten into three cohesive chapters (**Origin & History**, **Milestones & Achievements**, and **Celebrations Across China**).
+
+   Best of all, the AI automatically exports a preview to inspect every single slide itself — catching and fixing divider lines crossing text, illustrations overlapping labels, and awkward line breaks before saving the finished file.
+
+![Side-by-side ATBOffice Lectern screenshot: new National Day presentation on the left and untouched original Mid-Autumn template on the right](images/mcp-case-ppt-theme-swap.jpg)
+*Side-by-side result: the brand-new National Day deck (`欢度国庆节主题介绍.pptx`) sits on the left, while the original Mid-Autumn template stays completely untouched on the right. You can press `Ctrl+Z` / `Cmd+Z` anytime or ask the AI to tweak any single slide.*
+
+> [!TIP]
+> **3 Quick Beginner Tips You Can Copy**
+>
+> - **Ask the AI to look first:** Start with *"What documents do I have open?"* so you know for sure it is connected to the right file before editing.
+> - **Protect your original file:** Say *"use this as a template and create a new file"* so the AI works on a copy in a new window and leaves your original untouched.
+> - **Ask for fixes by slide number:** Say *"wrap the title on slide 6"* or *"shrink the two pictures on slide 18 so they don't cover the labels"* — no manual pixel nudging needed.
+
+---
+
 ## How to Watch & Undo What the AI Does
 
 You are always in control of what happens to your documents:
