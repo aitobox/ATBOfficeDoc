@@ -29,14 +29,14 @@ export const en: LandingCopy = {
       'Open, edit, and save Word, Excel, and PowerPoint files right on your computer — completely offline, with no ads, no subscriptions, and no account required.',
     ctaLabels: {
       default: 'Download Free for Your Computer',
-      macos: 'Get Free on Mac App Store',
+      macos: 'Download Free for macOS (.dmg)',
       windows: 'Download Free for Windows',
       linux: 'Download Free for Linux',
     },
     osSubtext: {
       default: 'Available free for macOS, Windows, and Linux.',
       detectedPrefix: 'Detected for your computer.',
-      switchPlatformsLink: 'See all platforms & DMG / ZIP / AppImage',
+      switchPlatformsLink: 'See all platforms, DMG / ZIP & Linux repos',
     },
     githubCta: 'View Source on GitHub',
     guideCta: '5-Minute Quick Start',
@@ -180,6 +180,7 @@ export const en: LandingCopy = {
         '9 live languages (English, 中文, 日本語, 한국어, FR, DE, ES, RU)',
         'Alt+Q quick command search & built-in F1 offline help',
         'AutoRecover safety net & 24-item Office Clipboard',
+        'Built-in local AI Assistant (MCP) for Claude, Cursor & more',
       ],
       tabs: {
         languages: {
@@ -202,13 +203,13 @@ export const en: LandingCopy = {
     platforms: {
       macos: {
         name: 'macOS',
-        requirement: 'Apple Silicon (M1 / M2 / M3 / M4)',
+        requirement: 'Apple Silicon (M1 / M2 / M3 / M4) · macOS 12+',
         description:
-          'Install effortlessly from the Mac App Store, or grab the standalone DMG package directly from GitHub.',
-        primaryCta: 'Mac App Store (Free)',
+          'Download the signed and notarized standalone DMG with in-app updates and built-in local AI Assistant (MCP) support.',
+        primaryCta: 'Download .dmg (Apple Silicon)',
         recommendedBadge: 'Recommended',
-        secondaryCta: 'Or download .dmg from GitHub',
-        hint: 'Easiest for Mac users: one-click install and automatic updates via App Store.',
+        secondaryCta: 'Mac App Store (Coming Soon — In Review)',
+        hint: 'Drag ATBOffice.app into Applications. Mac App Store edition is sandboxed and does not include MCP.',
       },
       windows: {
         name: 'Windows',
@@ -220,18 +221,21 @@ export const en: LandingCopy = {
       },
       linux: {
         name: 'Linux',
-        requirement: 'x86_64 AppImage',
+        requirement: 'x86_64 & ARM64 · APT / DNF / Zypper / AUR',
         description:
-          'Single self-contained AppImage that runs across Ubuntu, Fedora, Debian, Arch, and most desktop distros.',
-        primaryCta: 'Download .AppImage',
-        hint: 'Mark the file executable (chmod +x) or allow launching in Properties, then double-click.',
+          'Install from official signed package repositories or download portable .AppImage, .tar.gz, .deb, and .rpm packages.',
+        primaryCta: 'Download Linux Packages',
+        secondaryCta: 'View APT / DNF / Zypper / AUR commands',
+        hint: 'Native Wayland & X11 support across Ubuntu, Debian, Fedora, openSUSE, Arch, and more.',
       },
     },
     openSourceBar: {
       badge: '100% Free & Open Source',
-      text: 'Want to inspect the source code, verify builds, or follow the step-by-step beginner guide?',
+      text: 'Want to inspect the source code, follow the full install guide, or connect AI assistants (MCP)?',
       githubLink: 'Explore on GitHub',
-      guideLink: 'Read the 5-Minute Guide',
+      installGuideLink: 'Full Install Guide',
+      mcpGuideLink: 'AI & MCP Guide',
+      guideLink: '5-Minute Guide',
     },
   },
   conversion: {
@@ -243,8 +247,10 @@ export const en: LandingCopy = {
   },
   footer: {
     copyright: 'Copyright © 2026 AIToBox.com. All rights reserved.',
+    downloadGuide: 'Download & Install',
     userGuide: 'User Guide',
     quickStart: '5-Minute Start',
+    mcpGuide: 'AI & MCP',
     github: 'GitHub',
     communityForum: 'Community Forum',
     contact: 'Contact',

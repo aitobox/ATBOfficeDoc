@@ -23,11 +23,13 @@ extra_css = [
 
 nav = [
   { "首页" = "index.md" },
+  { "下载与安装" = "download.md" },
   { "1. 5 分钟快速上手" = "01-first-5-minutes.md" },
   { "2. Quire — 文字处理" = "02-quire-writer.md" },
   { "3. Ledger — 电子表格" = "03-ledger-spreadsheet.md" },
   { "4. Lectern — 演示文稿" = "04-lectern-presentations.md" },
   { "5. 特色亮点与快捷键" = "05-highlights-and-tips.md" },
+  { "AI 助手（MCP）" = "mcp.md" },
   { "隐私政策" = "privacy_policy.md" }
 ]
 

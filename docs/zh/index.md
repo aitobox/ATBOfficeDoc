@@ -8,7 +8,7 @@
 > **第一次打开 ATBOffice？** 直接看 **[第 1 章：5 分钟快速上手 →](01-first-5-minutes.md)**，从认识启动中心到保存第一份成品文档，五分钟轻松搞定。
 
 ![ATBOffice 跨平台原生办公套件宣传图，支持 Apple 现代 HIG 与经典 Luna 主题](images/showcase-brand-hero.jpg)
-*ATBOffice 原生覆盖 macOS（Mac App Store `.pkg` / DMG）、Linux（AppImage）与 Windows x64，同时提供 Apple 现代 HIG 与经典 Luna 两种视觉风格。*
+*ATBOffice 原生覆盖 macOS（公证直装 DMG 与即将上线的 Mac App Store）、Linux（APT / DNF / Zypper / AUR、`.deb`、`.rpm`、AppImage 与 `.tar.gz`）及 Windows x64，同时提供 Apple 现代 HIG 与经典 Luna 两种视觉风格。*
 
 ---
 
@@ -38,9 +38,11 @@
 
 ## 手册章节导览
 
+- **[下载与安装](download.md)** — 获取 macOS、Windows 与 Linux（APT / DNF / Zypper / AUR、AppImage、`.tar.gz`）原生安装包，或从 Python 3.12+ 源码运行。
 1. **[5 分钟快速上手](01-first-5-minutes.md)** — 逛逛启动中心、挑一套模板开写、用 `Alt+Q` 秒搜任何功能，并导出你的第一份文件。
 2. **[Quire — 写好每一份文档](02-quire-writer.md)** — 段落样式、表格、修订与批注、艺术字，以及无损 `.docx` 兼容能力。
 3. **[Ledger — 轻松驾驭表格与数据](03-ledger-spreadsheet.md)** — 公式计算、智能自动填充、图表、筛选、数据透视表与 `.xlsx` / `.xls` 支持。
 4. **[Lectern — 做出彩的幻灯片](04-lectern-presentations.md)** — 普通视图、幻灯片浏览与备注视图、设计主题、动画切换与全屏放映。
 5. **[特色亮点、外观定制与快捷键](05-highlights-and-tips.md)** — 实时换肤换布局、9 种语言秒切、24 项 Office 剪贴板、自动恢复与快捷键速查表。
-6. **[隐私政策](privacy_policy.md)** — 了解 ATBOffice 如何把你的文档、设置与使用记录严严实实留在本地。
+- **[AI 助手（MCP）](mcp.md)** — 连接 Claude Desktop、Cursor、Antigravity 或 Claude Code，实时协同编辑打开的文档或执行无界面批处理。
+- **[隐私政策](privacy_policy.md)** — 了解 ATBOffice 如何把你的文档、设置与使用记录严严实实留在本地。

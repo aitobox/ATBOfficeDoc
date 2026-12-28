@@ -23,11 +23,13 @@ extra_css = [
 
 nav = [
   { "Home" = "index.md" },
+  { "Download & Install" = "download.md" },
   { "1. First 5 Minutes" = "01-first-5-minutes.md" },
   { "2. Quire — Word Processor" = "02-quire-writer.md" },
   { "3. Ledger — Spreadsheets" = "03-ledger-spreadsheet.md" },
   { "4. Lectern — Presentations" = "04-lectern-presentations.md" },
   { "5. Highlights & Shortcuts" = "05-highlights-and-tips.md" },
+  { "AI Assistants (MCP)" = "mcp.md" },
   { "Privacy Policy" = "privacy_policy.md" }
 ]
 

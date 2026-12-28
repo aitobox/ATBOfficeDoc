@@ -8,7 +8,7 @@ It speaks native Microsoft Office formats (`.docx`, `.xlsx`, `.pptx`, and legacy
 > **New to ATBOffice?** Jump straight into **[Chapter 1: Your First 5 Minutes →](01-first-5-minutes.md)** to go from opening the Start Center to saving your first polished file.
 
 ![ATBOffice cross-platform native desktop suite showcasing Apple Modern HIG and Classic Luna themes](images/showcase-brand-hero.jpg)
-*ATBOffice ships natively for macOS (Mac App Store `.pkg` & DMG), Linux (AppImage), and Windows x64 — uniting Apple Modern HIG and Classic Luna in one suite.*
+*ATBOffice ships natively for macOS (notarized DMG & upcoming Mac App Store), Linux (APT / DNF / Zypper / AUR, `.deb`, `.rpm`, AppImage & `.tar.gz`), and Windows x64 — uniting Apple Modern HIG and Classic Luna in one suite.*
 
 ---
 
@@ -38,9 +38,11 @@ Not sure which button to click? Pick what you want to make:
 
 ## Handbook Chapters
 
+- **[Download & Install](download.md)** — Get signed native packages for macOS, Windows, and Linux (APT / DNF / Zypper / AUR, AppImage, `.tar.gz`), or run from Python 3.12+ source.
 1. **[Your First 5 Minutes](01-first-5-minutes.md)** — Tour the Start Center, launch a template, find any command with `Alt+Q`, and save or export your first file.
 2. **[Quire — Write & Polish Documents](02-quire-writer.md)** — Formatting, styles, tables, Track Changes, comments, WordArt, and lossless `.docx` compatibility.
 3. **[Ledger — Spreadsheets & Data](03-ledger-spreadsheet.md)** — Formulas, Smart Auto-Fill, charts, filters, PivotTables, and `.xlsx` / `.xls` support.
 4. **[Lectern — Build & Deliver Slides](04-lectern-presentations.md)** — Normal, Slide Sorter, and Notes views, design themes, animations, and full-screen Slide Show.
 5. **[Standout Features, Customization & Shortcuts](05-highlights-and-tips.md)** — Live themes and layouts, 9-language instant switching, 24-item Office Clipboard, AutoRecover, and keyboard cheat sheet.
-6. **[Privacy Policy](privacy_policy.md)** — How ATBOffice keeps your files, settings, and usage strictly on your device.
+- **[AI Assistants (MCP)](mcp.md)** — Connect Claude Desktop, Cursor, Antigravity, or Claude Code to co-edit open documents live or run headless batch workflows.
+- **[Privacy Policy](privacy_policy.md)** — How ATBOffice keeps your files, settings, and usage strictly on your device.

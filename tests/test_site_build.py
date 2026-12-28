@@ -10,11 +10,13 @@ SITE_DIR = ROOT_DIR / "site"
 
 CHAPTER_SLUGS = [
     "index.md",
+    "download.md",
     "01-first-5-minutes.md",
     "02-quire-writer.md",
     "03-ledger-spreadsheet.md",
     "04-lectern-presentations.md",
     "05-highlights-and-tips.md",
+    "mcp.md",
     "privacy_policy.md",
 ]
 
@@ -49,6 +51,7 @@ FORBIDDEN_LEFTOVERS = [
     "/guide/zh-tw/",
     "/guide/zh-hant/",
     "/ja/",
+    "Epic #1064",
 ]
 
 
@@ -170,17 +173,18 @@ def test_header_footer_and_language_switcher_links() -> None:
 
 def test_language_switcher_preserves_chapter_slug() -> None:
     for lang in ("en", "zh"):
-        html_file = SITE_DIR / "guide" / lang / "02-quire-writer" / "index.html"
-        content = html_file.read_text(encoding="utf-8")
-        parser = AssetExtractor()
-        parser.feed(content)
+        for slug in ("02-quire-writer", "download", "mcp"):
+            html_file = SITE_DIR / "guide" / lang / slug / "index.html"
+            content = html_file.read_text(encoding="utf-8")
+            parser = AssetExtractor()
+            parser.feed(content)
 
-        assert any(
-            href.endswith("/guide/en/02-quire-writer/") for href in parser.hrefs
-        ), f"Missing EN chapter switcher href in {html_file}"
-        assert any(
-            href.endswith("/guide/zh/02-quire-writer/") for href in parser.hrefs
-        ), f"Missing ZH chapter switcher href in {html_file}"
+            assert any(
+                href.endswith(f"/guide/en/{slug}/") for href in parser.hrefs
+            ), f"Missing EN chapter switcher href for '{slug}' in {html_file}"
+            assert any(
+                href.endswith(f"/guide/zh/{slug}/") for href in parser.hrefs
+            ), f"Missing ZH chapter switcher href for '{slug}' in {html_file}"
 
 
 def test_no_template_leftovers_in_built_site() -> None:
@@ -294,8 +298,14 @@ def test_landing_pages_assets_links_and_seo() -> None:
             assert url in parser.hrefs, f"Missing '{url}' link in {page_path}"
 
         assert f"/guide/{lang}/" in parser.hrefs, f"Missing guide link '/guide/{lang}/' in {page_path}"
+        assert f"/guide/{lang}/download/" in parser.hrefs, (
+            f"Missing download guide link '/guide/{lang}/download/' in {page_path}"
+        )
         assert f"/guide/{lang}/01-first-5-minutes/" in parser.hrefs, (
             f"Missing quick start link in {page_path}"
+        )
+        assert f"/guide/{lang}/mcp/" in parser.hrefs, (
+            f"Missing MCP guide link '/guide/{lang}/mcp/' in {page_path}"
         )
         assert f"/guide/{lang}/privacy_policy/" in parser.hrefs, (
             f"Missing privacy policy link in {page_path}"

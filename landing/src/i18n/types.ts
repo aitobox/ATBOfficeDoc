@@ -108,6 +108,8 @@ export interface LandingCopy {
       text: string;
       githubLink: string;
       guideLink: string;
+      installGuideLink: string;
+      mcpGuideLink: string;
     };
   };
   conversion: {
@@ -118,8 +120,10 @@ export interface LandingCopy {
   };
   footer: {
     copyright: string;
+    downloadGuide: string;
     userGuide: string;
     quickStart: string;
+    mcpGuide: string;
     github: string;
     communityForum: string;
     contact: string;

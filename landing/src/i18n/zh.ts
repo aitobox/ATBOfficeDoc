@@ -29,14 +29,14 @@ export const zh: LandingCopy = {
       '在自己的电脑上直接新建、编辑并保存 Word、Excel 与 PPT 文件 —— 完全离线可用，没有广告弹窗、没有会员订阅，也不用登录任何账号。',
     ctaLabels: {
       default: '免费下载，立即试用',
-      macos: '前往 Mac App Store 免费下载',
+      macos: '免费下载 macOS 版（.dmg）',
       windows: '免费下载 Windows 版',
       linux: '免费下载 Linux 版',
     },
     osSubtext: {
       default: '免费支持 macOS、Windows 与 Linux 三大系统。',
       detectedPrefix: '已为你匹配当前系统。',
-      switchPlatformsLink: '查看全部平台与 DMG / ZIP / AppImage',
+      switchPlatformsLink: '查看全部平台与 DMG / ZIP / Linux 软件源',
     },
     githubCta: '查看 GitHub 源码',
     guideCta: '5 分钟快速上手',
@@ -180,6 +180,7 @@ export const zh: LandingCopy = {
         '9 种界面语言实时切换（简体中文、English、日本語等）',
         'Alt+Q 搜任何命令，F1 随时查本地离线帮助',
         '自动恢复草稿保护与 24 项 Office 剪贴板',
+        '内置本地 AI 助手（MCP），支持 Claude、Cursor 等实时协作编辑',
       ],
       tabs: {
         languages: {
@@ -202,13 +203,13 @@ export const zh: LandingCopy = {
     platforms: {
       macos: {
         name: 'macOS',
-        requirement: 'Apple Silicon (M1 / M2 / M3 / M4)',
+        requirement: 'Apple 芯片 (M1 / M2 / M3 / M4) · macOS 12+',
         description:
-          '推荐直接在 Mac App Store 一键安装、省心自动更新；也可以从 GitHub 下载独立 DMG 安装包。',
-        primaryCta: 'Mac App Store 免费获取',
+          '下载经过 Apple 签名与公证的独立 DMG 安装包，支持应用内更新并内置本地 AI 助手（MCP）。',
+        primaryCta: '下载 .dmg（Apple 芯片）',
         recommendedBadge: '推荐',
-        secondaryCta: '或从 GitHub 下载 .dmg',
-        hint: '最适合 Mac 小白用户：点一下安装，无需额外配置。',
+        secondaryCta: 'Mac App Store（即将上线 — 审核中）',
+        hint: '将 ATBOffice.app 拖入应用程序即可使用。商店版受沙盒限制，不含本地 MCP 服务。',
       },
       windows: {
         name: 'Windows',
@@ -220,18 +221,21 @@ export const zh: LandingCopy = {
       },
       linux: {
         name: 'Linux',
-        requirement: 'x86_64 AppImage',
+        requirement: 'x86_64 & ARM64 · APT / DNF / Zypper / AUR',
         description:
-          '单文件独立运行的 AppImage，适配 Ubuntu、Fedora、Debian、Arch 等主流 Linux 桌面发行版。',
-        primaryCta: '下载 .AppImage',
-        hint: '在文件属性中勾选“允许作为程序运行”（或 chmod +x）后双击即可打开。',
+          '可通过官方签名软件源自动更新，也可手动下载便携版 .AppImage、.tar.gz、.deb 与 .rpm 安装包。',
+        primaryCta: '下载 Linux 安装包',
+        secondaryCta: '查看 APT / DNF / Zypper / AUR 安装命令',
+        hint: '原生支持 Wayland 与 X11，适配 Ubuntu、Debian、Fedora、openSUSE、Arch 等主流发行版。',
       },
     },
     openSourceBar: {
       badge: '100% 免费且代码开源',
-      text: '想查看开源代码、核对安装包，或者先看看图文教程？',
+      text: '想查看开源代码、查阅完整安装命令，或了解如何连接 AI 助手（MCP）？',
       githubLink: '前往 GitHub 仓库',
-      guideLink: '查看 5 分钟新手指南',
+      installGuideLink: '完整安装指南',
+      mcpGuideLink: 'AI 助手（MCP）指南',
+      guideLink: '5 分钟新手指南',
     },
   },
   conversion: {
@@ -243,8 +247,10 @@ export const zh: LandingCopy = {
   },
   footer: {
     copyright: 'Copyright © 2026 AIToBox.com. 保留所有权利。',
+    downloadGuide: '下载与安装',
     userGuide: '使用手册',
     quickStart: '5 分钟上手',
+    mcpGuide: 'AI 助手（MCP）',
     github: 'GitHub',
     communityForum: '社区论坛',
     contact: '联系我们',

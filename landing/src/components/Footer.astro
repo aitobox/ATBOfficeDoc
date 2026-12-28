@@ -9,7 +9,9 @@ interface Props {
 
 const { lang, copy } = Astro.props;
 const guideUrl = `/guide/${lang}/`;
+const downloadGuideUrl = `/guide/${lang}/download/`;
 const quickStartUrl = `/guide/${lang}/01-first-5-minutes/`;
+const mcpGuideUrl = `/guide/${lang}/mcp/`;
 const privacyUrl = `/guide/${lang}/privacy_policy/`;
 const holderIndex = copy.copyright.indexOf(SITE.copyrightHolder);
 const hasHolder = holderIndex !== -1;
@@ -38,6 +40,12 @@ const copyrightAfter = hasHolder
       }
     </p>
     <div class="flex flex-wrap items-center justify-center gap-5">
+      <a
+        href={downloadGuideUrl}
+        class="text-slate-300 no-underline transition hover:text-white hover:underline"
+      >
+        {copy.downloadGuide}
+      </a>
       <a href={guideUrl} class="text-slate-300 no-underline transition hover:text-white hover:underline">
         {copy.userGuide}
       </a>
@@ -46,6 +54,12 @@ const copyrightAfter = hasHolder
         class="text-slate-300 no-underline transition hover:text-white hover:underline"
       >
         {copy.quickStart}
+      </a>
+      <a
+        href={mcpGuideUrl}
+        class="text-slate-300 no-underline transition hover:text-white hover:underline"
+      >
+        {copy.mcpGuide}
       </a>
       <a
         href={SITE.githubUrl}
