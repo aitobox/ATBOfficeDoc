@@ -1,119 +1,108 @@
 # 与 AI 助手协作（MCP）
 
-ATBOffice 内置 **[Model Context Protocol](https://modelcontextprotocol.io)（MCP）服务器**，可让外部 AI 助手——例如 **Claude Desktop**、**Cursor**、**Antigravity** 和 **Claude Code**——直接在你的电脑上新建、读取、编辑、排版、导出和保存本地 Office 文档（`.docx`、`.xlsx`、`.pptx` 等）。
+ATBOffice 内置了一个名叫 **MCP**（*Model Context Protocol*）的本地连接桥。打开它之后，你平时在用的 AI 工具——比如 **Claude Desktop**、**Cursor**、**Antigravity** 或 **Claude Code**——就能像坐在旁边的同事一样，直接帮你阅读、修改、排版和导出电脑里的 Word（`.docx`）、Excel（`.xlsx`）和 PPT（`.pptx`）文件。
 
-AI 助手发起的每一次编辑，都会走与菜单栏和工具栏按钮**完全相同的控制层（Control）与撤销栈**：
-
-- **100% 本地且私密** — 文件始终留在你的电脑上，本地服务器默认关闭，仅在你主动开启后运行。
-- **无损格式兼容** — 保存操作经由 ATBOffice 的原位 OOXML 写入器，你未改动的文件结构会完整保留。
-- **即时 `Ctrl+Z` 撤销** — 每次 AI 修改都会标记来源（`origin: "agent"`），直接进入文档自身的撤销历史。
+- **默认关闭，你开了才运行** — 不主动点击启动，后台不会开放任何连接。
+- **边改边看，随时撤销** — AI 的每一次修改都会实时显示在 **Quire**、**Ledger** 或 **Lectern** 窗口里，不喜欢随时按 `Ctrl+Z`（macOS 按 `Cmd+Z`）就能撤回。
+- **不用额外装插件** — **macOS（DMG）**、**Windows** 与 **Linux** 标准安装包已经自带，打开就能用。
 
 > [!NOTE]
-> **macOS（DMG）**、**Windows** 与 **Linux** 的所有预编译桌面安装包均已内置 MCP 服务器。从源码运行 ATBOffice 时，请先安装可选扩展项：`python -m pip install -e ".[mcp]"`。Mac App Store 版本运行于 Apple App Sandbox 沙盒内，不包含本地 MCP 服务。
+> **Mac App Store** 版本受苹果沙盒限制，不包含本地 MCP 功能。macOS 用户请前往[下载与安装](download.md)获取经过公证的直装 DMG 版本。*（如果你是从 Python 源码运行 ATBOffice，请先执行一次 `python -m pip install -e ".[mcp]"`。）*
 
 ---
 
-## 两种运行模式
+## 两种常见用法
 
-ATBOffice 支持两种互补的 AI 助手协作方式：
+| 用法 | 适合做什么 | 你会看到什么 |
+| :--- | :--- | :--- |
+| **1. 实时一起改** *（最推荐新手）* | 润色报告、插入汇总表格、调整幻灯片样式 | 修改直接出现在你打开的 ATBOffice 窗口里，随时能按 `Ctrl+Z` / `Cmd+Z` 撤回。 |
+| **2. 后台批量干活** | 把一整文件夹 Word 批量转成 PDF，或汇总多张表格 | 不弹出任何窗口，安静在后台处理并保存成品文件。 |
 
-| 模式 | 适用场景 | 命令 | 工作方式 |
-| :--- | :--- | :--- | :--- |
-| **1. 实时界面协同编辑** | 你在屏幕上审阅文档，让 AI 充当实时副驾驶一起改 | `atboffice --mcp` | 连接到正在运行的 ATBOffice 桌面窗口。修改会实时重绘 **Quire**、**Ledger** 或 **Lectern** 画布，随时可按 `Ctrl+Z`（macOS 为 `Cmd+Z`）撤销。 |
-| **2. 无界面批处理 CLI** | 自动化流水线、批量处理、数据提取、格式转换 | `atboffice --mcp --headless`*（或 `atboffice-mcp`）* | 不弹出任何 GUI 窗口，直接在后台读写、导出并保存磁盘文件。 |
-
-### 统一智能路由
-
-你只需用 `atboffice --mcp` 配置 AI 客户端**一次**：
-
-- **桌面端正在运行且已启动 MCP：** `atboffice --mcp` 会通过仅当前帐户可读的（`0600`）运行时发现文件（`~/.atboffice/mcp-runtime.json`）识别活动会话，并将 stdio 请求透明桥接到你打开的窗口（**实时界面模式**）。
-- **未运行桌面 MCP 服务器（或传入 `--headless`）：** `atboffice --mcp` 会自动在本地以**无界面批处理模式**运行，不打开任何窗口。
-- **断连保护：** 若对话进行到一半时 ATBOffice 关闭或停止了 MCP，stdio 桥接器会明确返回错误并提示重新连接，绝不会在你不知情的情况下静默回退到无界面模式，避免双写冲突。
+你只需要用**智能模式（Smart mode）**配置**一次**——ATBOffice 会自动判断：你开着窗口且开启了 MCP，就实时改窗口里的文件；没开着，就安静在后台帮你处理磁盘文件。
 
 ---
 
-## 快速上手（图形界面优先）
+## 零基础三步上手
 
-ATBOffice 首先是一款桌面应用，使用实时界面模式无需记忆命令行参数，也无需手动复制令牌。
+不用记命令行，也不用从头手写配置文件——ATBOffice 自带的 **MCP 控制台**会直接生成好需要复制粘贴的内容。
 
-1. 打开 **工具 → AI 助手（MCP）控制台…**，或单击**启动中心**、**Quire**、**Ledger** 或 **Lectern** 右下角状态栏中的 **MCP** 指示器。*（**工具 → 选项 → AI 助手（MCP）** 中的设置会与之保持实时同步。）*
-2. 点击**启动 MCP 服务器**在本地开始监听（默认端口 `7345`）。你还可以按需勾选**启动 ATBOffice 时自动开启**与**仅限当前打开的文档**。
-3. 切换到**客户端设置**选项卡，选择客户端和模式，点击**复制**，按提示粘贴到相应配置文件中；点击**测试连接**即可验证本地服务是否响应正常。
-4. 重启你的 AI 客户端，让它列出 ATBOffice 中当前打开的文档。
+### 第 1 步：在 ATBOffice 里打开 MCP 开关
 
-### 状态栏指示器
+1. 打开 ATBOffice，点击顶部菜单 **工具 → AI 助手（MCP）控制台…**（`Tools → AI Assistant (MCP) Console…`），或者直接点任意窗口右下角状态栏里的 **MCP** 小标志。
+2. 点击弹出窗口右上角的 **启动 MCP 服务器**（`Start MCP Server`）。
+3. 看到左上角亮起蓝点并显示 `Listening on http://127.0.0.1:7345/mcp`，就说明已经启动好了。
 
-在任意窗口右下角状态栏即可实时查看 MCP 状态：
+*（状态行下面有两个可选小勾，按需要决定要不要勾：）*
 
-- `MCP 未启动` — 服务器当前关闭（单击即可打开 MCP 控制台）。
-- 运行状态与端口（如 `7345`）— 正在本机监听，等待客户端连接。
-- `AI 助手已连接` — 已有一个或多个 AI 客户端建立连接。
-- `AI 助手正在编辑` / `AI 助手正在执行：<command>` — 正在执行某项工具或编辑命令，完成后会显示耗时或错误提示。
-
-### MCP 控制台功能概览
-
-非模态的 **MCP 控制台** 包含三个选项卡：
-
-1. **通信记录** — 实时显示并可回看历史调用记录（点击**载入历史记录**读取轮转 JSONL 日志，包括过往的无界面 CLI 会话），支持按状态、传输方式或关键词筛选，支持脱敏参数/结果查看、导出列表，并可点击**撤消此步骤**一键撤销助手最近一次修改。
-2. **客户端设置** — 自动检测你电脑上的 ATBOffice 可执行文件路径，为 **Claude Desktop**、**Cursor**、**Antigravity**、**Claude Code** 和 **Streamable HTTP** 生成开箱即用的配置片段（支持智能实时模式与纯无界面模式），并提供本地**测试连接**自检。
-3. **打开的会话** — 列出所有已打开的文档会话（窗口模式或无界面模式），可一键切换到对应窗口，或将无界面会话在窗口中打开显示（`show_document`）。
-
-> [!NOTE]
-> **Mac App Store 说明：** Mac App Store 版本受 Apple App Sandbox 沙盒限制，已禁用本地 MCP 服务。如需在 macOS 上使用 MCP 实时界面或 CLI 工作流，请前往[下载与安装](download.md)获取经过公证的独立 DMG 版本。
+- **启动 ATBOffice 时自动开启**（`Start automatically with ATBOffice`）— 经常用 AI 的话可以勾上，以后每次打开软件不用再手动点启动。
+- **仅限当前打开的文档**（`Restrict to currently open documents only`）— 新手想更安心可以勾上。勾上后，AI **只能**动你此刻已经在窗口里打开的文件，绝对不能自己去打开、新建或覆盖电脑里的其他文件。
 
 ---
 
-## 连接外部 AI 客户端
+### 第 2 步：把配置复制进你的 AI 软件（二选一）
 
-### 方式 A：Stdio 配置 *（推荐，通用各类客户端）*
+绝大多数用户直接用**方法 1** 就行；只有当你的 AI 软件明确让你填“本地网址 + 令牌”时，才用**方法 2**。
 
-将 ATBOffice 添加到 AI 客户端的 MCP 配置文件中——例如 **Claude Desktop**（`claude_desktop_config.json`）、**Cursor**（`~/.cursor/mcp.json`）或 **Antigravity**（`~/.gemini/antigravity/mcp_config.json`）：
+#### 方法 1：标准客户端配置 *（推荐，适合 Claude Desktop、Cursor、Antigravity、Claude Code）*
 
-#### 智能实时 + 无界面自动回退（默认）
+1. 在 **AI 助手（MCP）控制台**中，点到中间的 **客户端设置**（`Client Setup`）选项卡。
+2. 在 **Client** 下拉框里选中你的 AI 软件（下面截图以 **Claude Desktop** 为例）。
+3. 下面的两个单选保持默认第一个：**智能模式**（`Smart mode: edit the documents open on screen, or work on files directly when ATBOffice is not running`）。
+4. 点左下角的 **测试连接**（`Test Connection`），确认旁边出现 **`Connected. Tools available: 15`**。
+5. 点最左边的 **复制**（`Copy`）按钮。
+6. 看文本框正上方那行小字——它写明了该粘贴到哪个文件里（例如 macOS 版 Claude Desktop 是 `~/Library/Application Support/Claude/claude_desktop_config.json`）。用记事本或任意文本编辑器打开那个文件，粘贴保存即可。
+
+![ATBOffice AI 助手（MCP）控制台：Claude Desktop 的 Stdio 客户端配置界面](images/mcp-console-client-claude.png)
+*照着界面从上到下走就行：① 确认左上角蓝点显示 `Listening on...`；② 选好 **Claude Desktop** 和 **Smart mode**；③ 点 **Test Connection** 看到 **`Connected. Tools available: 15`**；④ 点 **Copy** 复制整段配置。*
+
+粘贴出来的配置在 macOS 上长这样（供核对参考）：
 
 ```json
 {
   "mcpServers": {
     "atboffice": {
-      "command": "/Applications/ATBOffice.app/Contents/MacOS/ATBOffice",
-      "args": ["--mcp"]
+      "command": "/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher",
+      "args": [
+        "--mcp"
+      ]
     }
   }
 }
 ```
 
-#### 纯无界面批处理模式（不连接 GUI）
-
-```json
-{
-  "mcpServers": {
-    "atboffice-headless": {
-      "command": "/Applications/ATBOffice.app/Contents/MacOS/ATBOffice",
-      "args": ["--mcp", "--headless"]
-    }
-  }
-}
-```
-
-#### Claude Code（一行命令配置）
+如果你用的是 **Claude Code**，也可以直接在终端贴下面这一行命令搞定：
 
 ```bash
-claude mcp add --scope user atboffice -- /Applications/ATBOffice.app/Contents/MacOS/ATBOffice --mcp
+claude mcp add --scope user atboffice -- /Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher --mcp
 ```
 
-*（在 Windows 上请填写 `atboffice.exe` 的路径；在 Linux 或源码安装环境下请使用 `atboffice`。此外也提供 `atboffice-mcp` 命令行别名用于无界面运行，支持启动时预打开文档，例如 `atboffice-mcp report.docx financials.xlsx`。MCP 控制台的**客户端设置**选项卡会自动为你填入本机的准确可执行文件路径。）*
+> [!TIP]
+> **配置文件里本来就有其他内容？** 别删掉原有的配置，只要把 `"atboffice": { ... }` 这一小块放进已有的 `"mcpServers": { ... }` 大括号里面，注意和上一项之间加一个英文逗号 `,`。在 **Windows** 上控制台会自动填入 `atboffice.exe` 的路径；在 **Linux** 上会自动填入 `atboffice`。
 
-### 方式 B：直连本机 Streamable HTTP
+> [!IMPORTANT]
+> **macOS 路径特别提醒：** 点控制台里的 **Copy** 会自动填入正确路径。如果手动填写，请务必使用 `/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher`（`Info.plist` 中真正的 `CFBundleExecutable`）。**不要**填 `.../Contents/MacOS/ATBOffice`——在大小写不敏感的 APFS 上，它会指向 `../Resources/atboffice` 数据目录符号链接，直接启动会报 `PermissionError: [Errno 13] Permission denied`。
 
-支持 Streamable HTTP 的客户端也可以直接连接到正在运行的 ATBOffice 桌面应用：
+---
 
-- **端点地址：** `http://127.0.0.1:7345/mcp`（或你自定义的端口）
-- **请求头：** `Authorization: Bearer <per-run-token>`
+#### 方法 2：本地网址连接（`Streamable HTTP`）
+
+**只有**当你的 AI 软件不支持运行本地程序、而是要求填写本地网址和访问令牌（Token）时，才选这种方式。
+
+1. 保持第 1 步中的 MCP 服务器处于启动状态。
+2. 在 **客户端设置**（`Client Setup`）选项卡里，把 **Client** 下拉框切换成 **Streamable HTTP**。
+3. 点左下角 **复制**（`Copy`），粘贴到你的 AI 软件 HTTP 配置里。
+4. 点 **测试连接**（`Test Connection`），确认显示 **`Connected. Tools available: 15`**。
+
+![ATBOffice AI 助手（MCP）控制台：Streamable HTTP 客户端配置界面](images/mcp-console-client-http.png)
+*切到 **Streamable HTTP** 后，控制台会自动生成本机地址（`http://127.0.0.1:7345/mcp`）和本次启动的临时安全令牌。留意文本框上方的提示：**每次重启 MCP 服务器都会换新令牌，届时需要重新复制粘贴**。*
+
+生成的配置长这样（供核对参考）：
 
 ```json
 {
   "mcpServers": {
-    "atboffice-live": {
+    "atboffice": {
+      "type": "http",
       "url": "http://127.0.0.1:7345/mcp",
       "headers": {
         "Authorization": "Bearer <paste-token-from-ATBOffice>"
@@ -123,100 +112,132 @@ claude mcp add --scope user atboffice -- /Applications/ATBOffice.app/Contents/Ma
 }
 ```
 
-由于 Bearer 令牌在服务器每次启动时都会重新生成，当客户端同时支持两种方式时，建议优先选用**方式 A（stdio）**。
+出于安全考虑，每次重启服务器都会更换令牌，所以日常使用还是**方法 1 最省心**（配一次就行，不用每次重贴）。
 
 ---
 
-## 工具、资源与命令发现机制
+### 第 3 步：重启 AI 软件，发第一句话试试
 
-ATBOffice 没有向 AI 上下文塞入 271 个独立的工具 Schema，而是只暴露 **15 个通用工具**和 **2 个只读资源**，让助手按需发现编辑器的全部能力：
+1. **完全退出并重新打开**你的 AI 软件（让它加载刚保存的配置）。
+2. 在 ATBOffice 里随便打开一份 `.docx`、`.xlsx` 或 `.pptx` 文件。
+3. 打开你的 AI 软件，直接用大白话吩咐它干活，比如试试下面三句：
+
+- **测测连上没有：** *“帮我看看我当前在 ATBOffice 里打开了哪些文档？”*
+- **实时改文档（Quire）：** *“把我打开的报告里第 3 段文字标红，并在末尾加一张汇总表。”*
+- **后台批量转 PDF：** *“把 `/Users/me/Desktop/reports` 文件夹里的所有 `.docx` 都转成 PDF。”*
+
+> [!TIP]
+> 让 AI 去打开、转换或保存**还没在窗口里打开**的文件时，记得把**完整文件夹路径**写清楚（macOS 如 `/Users/me/Desktop/reports`，Windows 如 `C:\Users\me\Desktop\reports`），因为 AI 软件和 ATBOffice 默认看的地方可能不一样。
+
+---
+
+## 怎么看 AI 干了什么、不满意怎么撤销
+
+每一步都在你眼皮底下进行，随时可以反悔：
+
+- **看右下角状态栏** — 任意 ATBOffice 窗口右下角都能看到实时状态：
+  - `MCP 未启动` — 当前关闭（点一下就能打开控制台）。
+  - 显示端口（如 `7345`）— 已开启，正在等 AI 软件来连。
+  - `AI 助手已连接` — AI 软件已经连上了。
+  - `AI 助手正在编辑` / `AI 助手正在执行：<命令>` — 正在动你的文档。
+- **直接按撤销** — 不满意 AI 改的地方？像平时打字一样，在文档里按 **`Ctrl+Z`**（macOS 按 **`Cmd+Z`**）就能退回去。
+- **打开 MCP 控制台看 3 个选项卡**：
+  - **通信记录**（`Communication Log`）— 清楚列出 AI 每次调用了什么、改了哪份文件、结果如何。点**载入历史记录**还能翻看以前的记录（包括后台批处理），点**撤消此步骤**（`Undo This Step`）就能一键撤销 AI 刚做的那一步。
+  - **客户端设置**（`Client Setup`）— 随时回来重新复制配置或点 **Test Connection** 测连接。
+  - **打开的文档**（`Open Documents`）— 查看 AI 能接触到的所有文档，点一下就能跳到对应窗口（或把后台文件弹出来查看）。
+
+---
+
+## 安全与隐私说明
+
+- **默认关闭：** 你不点 **启动 MCP 服务器**，什么都不会运行。
+- **只认你这台电脑：** 服务器只监听本机地址（`127.0.0.1`），每次启动都会换一把新的随机钥匙（令牌），同 Wi-Fi 下的别人连不进来。
+- **可锁死在已打开的文档里：** 勾上**仅限当前打开的文档**后，AI 就不能擅自打开、新建或覆盖硬盘上的其他文件。
+- **不会手滑丢文件或覆盖旧稿：** 未保存的文档不能被直接关掉；覆盖已有文件必须明确确认；受密码保护的文件保存后依然保留密码。
+- **日志只留在本机：** 操作记录存在 `~/.atboffice/logs/mcp-history.jsonl`（仅你的系统帐户可读，上限约 15 MB），密码和令牌会自动抹成 `"***"`。
+- **ATBOffice 不上传任何东西：** ATBOffice 本身不会向互联网发数据。但你让 AI 读的内容会发给对应的 AI 服务商，适用该服务商的隐私政策。
+
+---
+
+## 常见问题与快速解决
+
+| 遇到什么情况 / 报错 | 怎么解决 |
+| :--- | :--- |
+| macOS 报 `PermissionError: [Errno 13] Permission denied` | 配置写成了 `.../Contents/MacOS/ATBOffice`（在大小写不敏感 APFS 上会指向数据目录符号链接）。请改用 `/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher`（或直接在控制台点 **Copy**）。 |
+| AI 说看不到我打开的文档 | 请确认在连线前已经在 ATBOffice 里点了**启动 MCP 服务器**，然后完全重启或重连 AI 软件。 |
+| 重启 ATBOffice 后 Streamable HTTP 连不上了 | 每次重启服务器都会生成新令牌。回 **Client Setup** 点一次 **Copy** 重新粘贴——或者改用**方法 1** 就再也不用重贴了。 |
+| 提示 `The ATBOffice desktop MCP server is no longer reachable` | 对话中途关闭了 ATBOffice 或停掉了 MCP。为了防止在你不注意时继续改文件，连接会主动报错停止。重新启动 MCP 并重连 AI 软件即可。 |
+| `MCP 启动失败` / 端口 `7345` 被占用 | 别的软件占了这个端口。在右上角 **Port** 框里换个数字（比如 `7346`），再点启动就行。 |
+| 提示 `permission_denied` | 你勾选了**仅限当前打开的文档**。先在 ATBOffice 里打开那个文件，或者取消勾选这个选项。 |
+| 提示 `file_exists` | AI 试图覆盖一个已经存在的文件。让它换个新文件名，或者明确告诉它允许覆盖。 |
+| 提示 `password_required` | 文件加了密码。先在 ATBOffice 窗口里输入密码打开它（或把密码告诉 AI）。 |
+| 提示 `stale_revision` | 你和 AI 刚好同时改了文档。让 AI 重新读一遍文档再改就行。 |
+| `show_document` 返回 `no_gui` | 当前处于纯后台模式，没有桌面窗口。先打开 ATBOffice 桌面程序并启动 MCP 即可。 |
+| 提示 `未安装 MCP 组件` / `McpUnavailableError` | 只有从 Python 源码运行且没装可选依赖时才会出现。执行 `python -m pip install -e ".[mcp]"` 即可。 |
+| 还是搞不定？ | 在终端运行 `atboffice --mcp --log-level DEBUG` 查看详细报错日志。 |
+
+---
+
+## 进阶参考 *（面向开发者与自动化用户）*
+
+普通日常使用看到上面就足够了。如果你要写自动化脚本或自定义 MCP 客户端，可以查阅以下技术细节。
+
+### 纯无界面模式与 CLI 别名
+
+如果希望自动化脚本绝不连接桌面窗口，请加上 `--headless` 参数：
+
+```json
+{
+  "mcpServers": {
+    "atboffice-headless": {
+      "command": "/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher",
+      "args": ["--mcp", "--headless"]
+    }
+  }
+}
+```
+
+也可以直接使用 `atboffice-mcp` 命令行别名并在启动时预打开文档：
+
+```bash
+atboffice-mcp report.docx financials.xlsx
+```
+
+### 工具、资源与命令发现机制
+
+ATBOffice 不向 AI 上下文塞入 271 个独立工具定义，而是暴露 **15 个通用工具**与 **2 个只读资源**，让助手按需发现全部能力：
 
 ```text
 open_document / list_sessions  →  list_commands  →  describe_command  →  execute_command
 ```
 
-三大编辑器目前共注册了 **271 条控制层命令**（**Quire：** 94 · **Ledger：** 93 · **Lectern：** 84），涵盖文字排版、表格、样式、引用、公式、图表、自动筛选、幻灯片、形状与动画等。
-
-### MCP 工具列表（15 个）
+三大编辑器目前共注册了 **271 条控制层命令**（**Quire：** 94 · **Ledger：** 93 · **Lectern：** 84）。
 
 | 工具 | 作用 |
 | :--- | :--- |
 | `list_sessions` | 列出所有已打开的文档（无界面或窗口模式），包含 `session_id`、`kind`、`path`、`revision`、`dirty`、`has_window` 与撤销/重做状态。 |
-| `open_document` | 从磁盘打开文档（可选 `password` 与 `read_only`）。若该文件已在窗口中打开，则直接返回对应的实时会话。 |
+| `open_document` | 从磁盘打开文档（可选 `password` 与 `read_only`）。若已在窗口中打开，则直接返回实时会话。 |
 | `create_document` | 新建空白 `writer`、`spreadsheet` 或 `presentation` 文档（可选绑定保存路径，或通过 `show=true` 在窗口中显示）。 |
-| `show_document` | 为已打开的无界面会话附加 GUI 窗口，方便你实时查看并协同编辑。 |
-| `read_document_overview` | 一次性获取文档结构概览（标题/表格、工作表/已用区域或幻灯片标题/形状）以及当前编辑器选区。 |
+| `show_document` | 为已打开的无界面会话附加 GUI 窗口，实时查看并协同编辑。 |
+| `read_document_overview` | 一次性获取文档结构概览（标题/表格、工作表/已用区域或幻灯片标题/形状）与当前选区。 |
 | `save_document` | 将文档保存到当前路径或新路径（保留加密与未建模的 OOXML 内部结构）。 |
-| `export_document` | 将当前会话转换或导出为 PDF、PNG（每页或每张幻灯片一张图片）或编辑器支持的任意格式（`.docx`、`.rtf`、`.html`、`.md`、`.txt`、`.xlsx`、`.csv`、`.tsv`、`.xml`、`.pptx`），不改动已打开的文档。 |
-| `close_document` | 关闭无界面会话。存在未保存更改时必须显式传入 `discard=true`，且不允许直接关闭窗口文档。 |
-| `list_commands` | 列出可用命令名称，可按 `session_id` 或文档类型 `kind`（`writer`、`spreadsheet`、`presentation`）筛选。 |
+| `export_document` | 转换或导出为 PDF、PNG（每页或每张幻灯片一张图）或编辑器支持的任意格式（`.docx`、`.rtf`、`.html`、`.md`、`.txt`、`.xlsx`、`.csv`、`.tsv`、`.xml`、`.pptx`），不改动已打开文档。 |
+| `close_document` | 关闭无界面会话（有未保存更改时须传 `discard=true`，不能直接关闭窗口文档）。 |
+| `list_commands` | 列出可用命令名称，可按 `session_id` 或 `kind`（`writer`、`spreadsheet`、`presentation`）筛选。 |
 | `describe_command` | 返回指定命令的功能说明与参数 JSON Schema。 |
-| `execute_command` | 执行任意已注册的编辑器命令（`origin="agent"`）。支持传入 `expected_revision`，防止覆盖你刚键入的内容。 |
+| `execute_command` | 执行任意已注册的编辑器命令（`origin="agent"`），支持 `expected_revision` 防止并发覆盖。 |
 | `undo` | 在文档共享历史中撤销指定 `steps` 步操作。 |
 | `redo` | 在文档共享历史中重做指定 `steps` 步操作。 |
 | `history` | 查看撤销/重做栈以及每一步的来源 `origin`（`"ui"`、`"agent"` 或 `"script"`）。 |
 | `get_runtime_status` | 返回当前运行模式（`live_gui` 或 `headless`）、版本号、脱敏监听状态与生效中的安全策略。 |
 
-### 只读资源（2 个）
-
-| URI | 作用 |
+| 只读资源 URI | 作用 |
 | :--- | :--- |
 | `atboffice://sessions` | 已打开会话列表的只读 JSON 数据。 |
 | `atboffice://session/{session_id}/overview` | 单个会话结构概览的只读 JSON 数据。 |
 
-> [!TIP]
-> 让 AI 助手打开、保存或导出文件时，请始终使用**绝对路径**，因为 AI 客户端与 ATBOffice 可能运行在不同的工作目录中。
+### 底层安全实现细节
 
----
-
-## 示例工作流
-
-### 1. 实时界面副驾驶（“把第三段标红并插入汇总表”）
-
-1. 在 **Quire** 中打开 `Q4-Financial-Report.docx`，并在 **MCP 控制台**中启动 MCP 服务器。
-2. 对你的 AI 助手说：*“把我打开的财务报告里第 3 段标成红色，并在文档末尾加一张汇总表。”*
-3. 助手在后台依次调用：
-   - `list_sessions()` → 找到 `Q4-Financial-Report.docx`（`has_window: true`，`revision: 0`）。
-   - `execute_command(..., "quire.read.text")` → 读取各段落范围。
-   - `execute_command(..., "quire.format.run", {"range": ..., "color": "#CC0000"}, expected_revision=0)` → 将第 3 段文字设为红色。
-   - `execute_command(..., "quire.table.insert", ...)` 与 `execute_command(..., "quire.table.set_cells", ...)` → 插入并填充汇总表格。
-4. 每执行一条命令，Quire 都会立即重绘画面。若不满意某次修改，随时按 **`Ctrl+Z`**（macOS 为 **`Cmd+Z`**）——或在 MCP 控制台中点击**撤消此步骤**——即可干净回退。
-
-### 2. 无界面批处理与格式转换
-
-1. 在桌面 MCP 关闭时通过 `atboffice --mcp`（或直接用 `atboffice --mcp --headless`）对助手说：*“把 `/Users/me/reports` 里的所有 `.docx` 转为 PDF，并把所有 `.xlsx` 的合计项汇总成一个新工作簿。”*
-2. ATBOffice 会在后台无窗口处理所有文档，编辑后自动重算公式，并输出无损的 `.xlsx` / `.docx` / `.pptx` 文件（或通过 `export_document` 导出 PDF、PNG、CSV 与 Markdown）。
-
----
-
-## 安全与隐私控制
-
-ATBOffice 让你始终掌握本地 AI 访问的完全控制权：
-
-- **默认关闭，按需开启：** 应用内服务器默认不启动，在你显式开启之前不会监听任何端口。
-- **仅限本机回环：** 服务器仅绑定 `127.0.0.1`，局域网内的其他设备无法访问。
-- **每次启动随机令牌：** 每次启动都会生成全新的 32 字节加密随机 Bearer 令牌，并通过常量时间比对（`secrets.compare_digest`）校验；未认证请求返回 `401 Unauthorized`。
-- **仅当前帐户可读（`0600`）：** 运行时发现文件（`~/.atboffice/mcp-runtime.json`，停止服务时自动删除）与轮转历史日志（`~/.atboffice/logs/mcp-history.jsonl`，上限约 15 MB）仅你的系统帐户可读取。
-- **凭据自动脱敏：** 日志中匹配 `password`、`passcode`、`token`、`secret` 或 `authorization` 的字段会自动替换为 `"***"`，过大的 base64 内容会被截断为字节大小摘要。
-- **并发编辑保护：** 传入 `expected_revision` 后，若你在助手准备命令期间修改了文档，`execute_command` 会以 `stale_revision` 拒绝过期写入，避免静默覆盖。
-- **磁盘安全保护：** 未保存文档未传 `discard=true` 时拒绝关闭；覆盖已有文件必须显式传入 `overwrite=true`；由助手保存加密文档时会保留原有密码保护。
-- **仅限当前打开的文档：** 在 MCP 控制台或选项中勾选**仅限当前打开的文档**后，实时界面模式下的助手将无法打开新路径、新建文档、另存到别处或导出到任意路径（涉及文件读写的编辑器命令同样受控）。无界面 CLI 批处理不受此开关影响。
-
-ATBOffice 不会为 MCP 功能向互联网发送任何数据。但 AI 助手读取的文档内容会发送给该助手，并适用对应服务提供商的条款。
-
----
-
-## 疑难解答
-
-| 现象 / 错误码 | 原因与解决方法 |
-| :--- | :--- |
-| `未安装 MCP 组件` / `McpUnavailableError` | 从源码运行且未安装可选的 `mcp` SDK。请运行 `python -m pip install -e ".[mcp]"`。*（预编译桌面安装包已自动内置 MCP。）* |
-| `MCP 启动失败` / 端口 `7345` 已被占用 | 其他进程占用了该端口。请在 **MCP 控制台**或**选项**中更换端口（1024–65535）并重新启动服务器。 |
-| `The ATBOffice desktop MCP server is no longer reachable` | 会话进行中停止了 MCP 或关闭了 ATBOffice。stdio 桥接器会明确报错，不会静默切换至无界面模式。请重新启动 MCP 并在客户端重连（或改用 `--headless`）。 |
-| 助手看不到你打开的窗口 | 客户端连接时 ATBOffice 尚未运行（或 MCP 未开启）。请先启动 MCP 服务器，然后在客户端中重新连接。 |
-| `stale_revision` | 助手准备命令期间你编辑了文档。让助手重新读取文档，并使用最新 `revision` 重试即可。 |
-| `password_required` | 文件已加密。请在调用 `open_document` 时传入 `password`，或先在 ATBOffice 桌面窗口中解锁打开。 |
-| `show_document` 返回 `no_gui` | 当前 MCP 服务器运行在纯无界面模式下，没有桌面 GUI。请启动 ATBOffice 桌面应用并开启实时界面 MCP。 |
-| `permission_denied` | 已开启**仅限当前打开的文档**。请先在 ATBOffice 中打开目标文档，或在 MCP 控制台中取消该限制。 |
-| `file_exists` | `save_document` 或 `export_document` 拒绝覆盖已存在的文件。若确需覆盖，请明确传入 `overwrite=true`。 |
-| 仍然无法解决？ | 在终端运行 `atboffice --mcp --log-level DEBUG`，诊断日志会输出到标准错误。 |
+- **运行时发现文件：** `~/.atboffice/mcp-runtime.json`（`0600` 仅当前帐户可读；桌面 MCP 服务停止后自动删除）。
+- **令牌校验：** 每次启动生成全新的 32 字节加密随机 Bearer 令牌，使用常量时间比对（`secrets.compare_digest`），未认证请求返回 `401 Unauthorized`。
+- **日志脱敏：** 键名匹配 `password`、`passcode`、`token`、`secret` 或 `authorization` 的字段自动替换为 `"***"`，过大的 base64 内容自动截断为字节大小摘要。

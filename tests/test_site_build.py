@@ -24,6 +24,8 @@ EXPECTED_IMAGES = [
     "classic-luna-2003.png",
     "lectern-overview.png",
     "ledger-overview.png",
+    "mcp-console-client-claude.png",
+    "mcp-console-client-http.png",
     "options-and-language.png",
     "quire-overview.png",
     "quire-ribbon.png",
