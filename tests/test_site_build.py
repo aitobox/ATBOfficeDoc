@@ -324,11 +324,15 @@ def test_landing_pages_assets_links_and_seo() -> None:
             f"Missing privacy policy link in {page_path}"
         )
 
-        # Windows dynamic release asset hooks & GitHub Releases API endpoint
+        # Dynamic release asset hooks (macOS / Windows / Linux) & GitHub Releases API endpoint
         for token in (
+            'data-release-asset="-macos-arm64.dmg"',
+            'data-macos-asset="-macos-arm64.dmg"',
             'data-release-asset="-windows-x64-setup.exe"',
             'data-release-asset="-windows-x64.zip"',
             'data-windows-asset="-windows-x64-setup.exe"',
+            'data-release-asset="-linux-x86_64.AppImage"',
+            'data-linux-asset="-linux-x86_64.AppImage"',
             "https://api.github.com/repos/aitobox/ATBOffice/releases/latest",
         ):
             assert token in html, f"Missing '{token}' in {page_path}"

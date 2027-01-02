@@ -31,7 +31,7 @@ export const en: LandingCopy = {
       default: 'Download Free for Your Computer',
       macos: 'Download Free for macOS (.dmg)',
       windows: 'Download Free for Windows (.exe)',
-      linux: 'Download Free for Linux',
+      linux: 'Download Free for Linux (.AppImage)',
     },
     osSubtext: {
       default: 'Available free for macOS, Windows, and Linux.',
@@ -227,7 +227,7 @@ export const en: LandingCopy = {
         requirement: 'x86_64 & ARM64 · APT / DNF / Zypper / AUR',
         description:
           'Install from official signed package repositories or download portable .AppImage, .tar.gz, .deb, and .rpm packages.',
-        primaryCta: 'Download Linux Packages',
+        primaryCta: 'Download Linux (.AppImage)',
         secondaryCta: 'View APT / DNF / Zypper / AUR commands',
         hint: 'Native Wayland & X11 support across Ubuntu, Debian, Fedora, openSUSE, Arch, and more.',
       },

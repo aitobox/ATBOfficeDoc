@@ -31,7 +31,7 @@ export const zh: LandingCopy = {
       default: '免费下载，立即试用',
       macos: '免费下载 macOS 版（.dmg）',
       windows: '免费下载 Windows 版（.exe）',
-      linux: '免费下载 Linux 版',
+      linux: '免费下载 Linux 版（.AppImage）',
     },
     osSubtext: {
       default: '免费支持 macOS、Windows 与 Linux 三大系统。',
@@ -227,7 +227,7 @@ export const zh: LandingCopy = {
         requirement: 'x86_64 & ARM64 · APT / DNF / Zypper / AUR',
         description:
           '可通过官方签名软件源自动更新，也可手动下载便携版 .AppImage、.tar.gz、.deb 与 .rpm 安装包。',
-        primaryCta: '下载 Linux 安装包',
+        primaryCta: '下载 Linux 便携版（.AppImage）',
         secondaryCta: '查看 APT / DNF / Zypper / AUR 安装命令',
         hint: '原生支持 Wayland 与 X11，适配 Ubuntu、Debian、Fedora、openSUSE、Arch 等主流发行版。',
       },
