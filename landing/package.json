@@ -17,14 +17,19 @@
     "test:data": "tsx tests/validate-data.mjs"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.4",
-    "@astrojs/sitemap": "3.2.1",
-    "@astrojs/tailwind": "^5.1.5",
-    "astro": "^4.16.18",
-    "tailwindcss": "^3.4.17",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.8",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.7.3"
   },
   "devDependencies": {
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.18"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
   }
 }
