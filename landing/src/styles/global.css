@@ -99,3 +99,37 @@ dialog#lightbox::backdrop {
   border-color: #5393ee;
   box-shadow: 0 18px 40px -18px rgba(83, 147, 238, 0.3);
 }
+
+/* Interest invoker hover/focus delay & progressive-enhancement tooltip */
+[interestfor] {
+  --interest-delay-start: 0.15s;
+  interest-delay-start: var(--interest-delay-start);
+  --interest-delay-end: 0.15s;
+  interest-delay-end: var(--interest-delay-end);
+}
+
+@supports (position-area: block-end) {
+  .mirror-tooltip[popover] {
+    inset: auto;
+    margin: 0.5rem 0 0;
+    position-area: block-end;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+@supports not selector(:popover-open) {
+  .mirror-tooltip[popover] {
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 50%;
+    z-index: 40;
+    width: max-content;
+    max-width: min(24rem, calc(100vw - 2rem));
+    transform: translateX(-50%);
+  }
+
+  .mirror-tooltip[popover].is-open {
+    display: block;
+  }
+}

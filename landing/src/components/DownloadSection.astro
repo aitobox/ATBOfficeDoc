@@ -31,9 +31,65 @@ const mcpGuideUrl = `/guide/${lang}/mcp/`;
     >
       {copy.title}
     </h2>
-    <p class="mx-auto mb-12 max-w-2xl text-center text-base text-slate-600 dark:text-slate-300 sm:text-lg">
+    <p class="mx-auto mb-5 max-w-2xl text-center text-base text-slate-600 dark:text-slate-300 sm:text-lg">
       {copy.subtitle}
     </p>
+
+    <div class="mirror-tooltip-wrap relative mb-10 flex justify-center">
+      <a
+        id="download-mirror-link"
+        href={SITE.mirrorUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        {...({ interestfor: 'download-mirror-tooltip' } as Record<string, string>)}
+        aria-describedby="download-mirror-tooltip"
+        class="inline-flex items-center gap-2 rounded-full border border-office-blue/25 bg-white px-4 py-1.5 text-xs font-medium text-office-blue no-underline shadow-sm transition hover:border-office-blue/50 hover:bg-sky-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-office-blue/50 dark:border-sky-400/30 dark:bg-slate-900 dark:text-sky-300 dark:hover:border-sky-400/60 dark:hover:bg-sky-950/50 sm:text-sm"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          class="shrink-0 opacity-80"
+        >
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+          <path d="M2 12h20"></path>
+        </svg>
+        <span>{copy.mirrorLink.label}</span>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          class="shrink-0 opacity-65"
+        >
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 16v-4"></path>
+          <path d="M12 8h.01"></path>
+        </svg>
+      </a>
+      <div
+        id="download-mirror-tooltip"
+        {...({ popover: 'hint' } as Record<string, string>)}
+        role="tooltip"
+        class="mirror-tooltip max-w-sm rounded-xl border border-slate-900/10 bg-slate-900 px-3.5 py-2.5 text-center text-xs leading-relaxed text-slate-50 shadow-xl dark:border-white/15 dark:bg-slate-800 dark:text-slate-100"
+      >
+        {copy.mirrorLink.tooltip}
+      </div>
+    </div>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <!-- macOS Card -->

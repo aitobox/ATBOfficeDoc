@@ -199,6 +199,11 @@ export const zhHant: LandingCopy = {
     title: '一鍵下載 ATBOffice',
     subtitle:
       '每個版本均免費、獨立，完整內含 Quire、Ledger 與 Lectern。在下方選擇你的系統，一分鐘內即可開始體驗。',
+    mirrorLink: {
+      label: '備用鏡像站點下載（無法連線 GitHub 時推薦）',
+      tooltip:
+        '這是官方鏡像下載站點，若您的網路無法存取 GitHub，可直接前往這裡下載各平台安裝檔。',
+    },
     detectedBadge: '你的系統',
     platforms: {
       macos: {

@@ -98,6 +98,10 @@ export interface LandingCopy {
     eyebrow: string;
     title: string;
     subtitle: string;
+    mirrorLink: {
+      label: string;
+      tooltip: string;
+    };
     detectedBadge: string;
     platforms: {
       macos: PlatformDownloadCopy;

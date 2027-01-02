@@ -199,6 +199,11 @@ export const zh: LandingCopy = {
     title: '选好系统，一分钟就能用上',
     subtitle:
       '三个平台均免费分发，完整包含 Quire 文字、Ledger 表格与 Lectern 演示三大应用。挑一个适合你电脑的安装包下载试试看吧。',
+    mirrorLink: {
+      label: '高速镜像站点下载（无法访问 GitHub 时推荐）',
+      tooltip:
+        '这是官方镜像下载站点，如果您的网络无法访问 GitHub，可以直接前往这里下载各平台安装包。',
+    },
     detectedBadge: '当前系统',
     platforms: {
       macos: {

@@ -199,6 +199,11 @@ export const pt: LandingCopy = {
     title: 'Baixe o ATBOffice em um clique',
     subtitle:
       'Todas as versões são gratuitas, independentes e já vêm com Quire, Ledger e Lectern. Escolha seu sistema abaixo e comece a usar em menos de um minuto.',
+    mirrorLink: {
+      label: 'Espelho de download alternativo (sem GitHub)',
+      tooltip:
+        'Este é o nosso espelho oficial de download. Se não conseguir acessar o GitHub, baixe todos os instaladores diretamente por aqui.',
+    },
     detectedBadge: 'Seu Sistema',
     platforms: {
       macos: {

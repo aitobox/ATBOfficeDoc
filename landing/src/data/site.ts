@@ -46,6 +46,7 @@ export const SITE = {
   releasesUrl: 'https://github.com/aitobox/ATBOffice/releases/latest',
   releasesApiUrl: 'https://api.github.com/repos/aitobox/ATBOffice/releases/latest',
   releasesDownloadPrefix: 'https://github.com/aitobox/ATBOffice/releases/download/',
+  mirrorUrl: 'https://storage.aitobox.com/@s/atbcenter/ATBOffice',
   contactEmail: 'aitobox@outlook.com',
   forumUrl: 'https://www.reddit.com/r/AIToBox/',
   copyrightYear: 2026,

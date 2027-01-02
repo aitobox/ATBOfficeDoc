@@ -199,6 +199,11 @@ export const ko: LandingCopy = {
     title: '한 번의 클릭으로 ATBOffice 다운로드',
     subtitle:
       '모든 버전은 무료 독립형이며 Quire, Ledger, Lectern이 모두 포함되어 있습니다. 아래에서 운영체제를 선택하고 1분 안에 바로 사용해 보세요.',
+    mirrorLink: {
+      label: '대체 미러 사이트에서 다운로드 (GitHub 접속 불가 시)',
+      tooltip:
+        '공식 미러 다운로드 사이트입니다. GitHub에 접속할 수 없는 경우 여기에서 모든 설치 파일을 직접 다운로드할 수 있습니다.',
+    },
     detectedBadge: '내 시스템',
     platforms: {
       macos: {

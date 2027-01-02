@@ -338,6 +338,7 @@ def test_landing_pages_assets_links_and_seo_for_all_11_locales() -> None:
         "https://apps.apple.com/app/atboffice/id6845010074",
         "https://github.com/aitobox/ATBOffice",
         "https://github.com/aitobox/ATBOffice/releases/latest",
+        "https://storage.aitobox.com/@s/atbcenter/ATBOffice",
         "mailto:aitobox@outlook.com",
         "https://www.reddit.com/r/AIToBox/",
     ]
@@ -387,6 +388,10 @@ def test_landing_pages_assets_links_and_seo_for_all_11_locales() -> None:
             'data-windows-asset="-windows-x64-setup.exe"',
             'data-release-asset="-linux-x86_64.AppImage"',
             'data-linux-asset="-linux-x86_64.AppImage"',
+            'interestfor="download-mirror-tooltip"',
+            'id="download-mirror-tooltip"',
+            'popover="hint"',
+            'role="tooltip"',
             "https://api.github.com/repos/aitobox/ATBOffice/releases/latest",
             'hreflang="x-default" href="https://office.aitobox.com/en/"',
             "localStorage.getItem('theme')",

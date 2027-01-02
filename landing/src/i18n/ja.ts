@@ -199,6 +199,11 @@ export const ja: LandingCopy = {
     title: 'ワンクリックで ATBOffice をダウンロード',
     subtitle:
       'すべてのバージョンが無料で独立動作し、Quire・Ledger・Lectern のすべてを同梱しています。お使いの環境を選んで 1 分以内にお試しください。',
+    mirrorLink: {
+      label: '代替ミラーサイトからダウンロード（GitHub に接続できない方向け）',
+      tooltip:
+        '公式ミラーサイトです。GitHub にアクセスできない環境の方は、こちらから各プラットフォーム用のインストーラーをダウンロードできます。',
+    },
     detectedBadge: 'お使いの環境',
     platforms: {
       macos: {
