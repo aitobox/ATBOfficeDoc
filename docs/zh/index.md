@@ -46,3 +46,4 @@
 5. **[特色亮点、外观定制与快捷键](05-highlights-and-tips.md)** — 实时换肤换布局、9 种语言秒切、24 项 Office 剪贴板、自动恢复与快捷键速查表。
 - **[AI 助手（MCP）](mcp.md)** — 连接 Claude Desktop、Cursor、Antigravity 或 Claude Code，实时协同编辑打开的文档或执行无界面批处理。
 - **[隐私政策](privacy_policy.md)** — 了解 ATBOffice 如何把你的文档、设置与使用记录严严实实留在本地。
+- **[版本更新记录](releases.md)** — 查看 ATBOffice 全部已发布版本的更新日志、修复细节与 GitHub 发布页链接。

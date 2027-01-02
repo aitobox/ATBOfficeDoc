@@ -14,7 +14,8 @@ extra_javascript = [
   "vendor/katex/contrib/auto-render.min.js",
   "vendor/katex/contrib/copy-tex.min.js",
   "vendor/katex/contrib/mhchem.min.js",
-  "javascripts/katex.js"
+  "javascripts/katex.js",
+  "javascripts/releases-live.js"
 ]
 extra_css = [
   "vendor/katex/katex.min.css",
@@ -30,7 +31,8 @@ nav = [
   { "4. Lectern — Presentations" = "04-lectern-presentations.md" },
   { "5. Highlights & Shortcuts" = "05-highlights-and-tips.md" },
   { "AI Assistants (MCP)" = "mcp.md" },
-  { "Privacy Policy" = "privacy_policy.md" }
+  { "Privacy Policy" = "privacy_policy.md" },
+  { "Release Notes" = "releases.md" }
 ]
 
 [project.theme]

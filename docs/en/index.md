@@ -46,3 +46,4 @@ Not sure which button to click? Pick what you want to make:
 5. **[Standout Features, Customization & Shortcuts](05-highlights-and-tips.md)** — Live themes and layouts, 9-language instant switching, 24-item Office Clipboard, AutoRecover, and keyboard cheat sheet.
 - **[AI Assistants (MCP)](mcp.md)** — Connect Claude Desktop, Cursor, Antigravity, or Claude Code to co-edit open documents live or run headless batch workflows.
 - **[Privacy Policy](privacy_policy.md)** — How ATBOffice keeps your files, settings, and usage strictly on your device.
+- **[Release Notes](releases.md)** — Track every published version of ATBOffice with highlights, fixes, and direct GitHub release links.

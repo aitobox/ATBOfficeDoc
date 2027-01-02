@@ -1046,3 +1046,119 @@ span.arithmatex {
   }
 }
 
+/* --------------------------------------------------------------------------
+   19. Release Notes Summary & Timeline Styling
+   -------------------------------------------------------------------------- */
+.atb-releases-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin: 1.25rem 0 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(240, 249, 255, 0.92), rgba(224, 242, 254, 0.6));
+  border: 1px solid rgba(2, 132, 199, 0.2);
+  box-shadow: 0 6px 20px -6px rgba(2, 132, 199, 0.14);
+}
+
+[data-md-color-scheme="slate"] .atb-releases-summary {
+  background: linear-gradient(135deg, rgba(17, 29, 61, 0.95), rgba(14, 165, 233, 0.14));
+  border-color: rgba(56, 189, 248, 0.26);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.45);
+}
+
+.atb-releases-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+}
+
+.atb-releases-metric {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.atb-releases-metric-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--atb-sky-700);
+  letter-spacing: -0.02em;
+}
+
+[data-md-color-scheme="slate"] .atb-releases-metric-value {
+  color: var(--atb-sky-300);
+}
+
+.atb-releases-metric-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--md-default-fg-color--light);
+  margin-top: 0.15rem;
+}
+
+.atb-releases-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #ffffff !important;
+  background-color: var(--atb-sky-600);
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.atb-releases-cta:hover {
+  background-color: var(--atb-sky-700);
+  transform: translateY(-1px);
+}
+
+[data-md-color-scheme="slate"] .atb-releases-cta {
+  background-color: var(--atb-sky-500);
+  color: #0b132b !important;
+}
+
+[data-md-color-scheme="slate"] .atb-releases-cta:hover {
+  background-color: var(--atb-sky-400);
+}
+
+.atb-releases-live-slot:empty {
+  display: none;
+}
+
+.atb-live-release-card {
+  margin-bottom: 1rem;
+}
+
+.atb-live-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+  color: #ffffff;
+  background-color: #0284c7;
+}
+
+[data-md-color-scheme="slate"] .atb-live-badge {
+  color: #0b132b;
+  background-color: #38bdf8;
+}
+
+.atb-release-cat {
+  font-weight: 700;
+  margin: 0.8rem 0 0.35rem;
+  color: var(--md-default-fg-color);
+}
+
+

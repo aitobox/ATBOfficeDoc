@@ -1,9 +1,15 @@
 """Automated build verification tests for the ATBOffice bilingual site."""
 
+import json
 import os
 import re
+import shutil
+import subprocess
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
+
+import pytest
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SITE_DIR = ROOT_DIR / "site"
@@ -18,6 +24,7 @@ CHAPTER_SLUGS = [
     "05-highlights-and-tips.md",
     "mcp.md",
     "privacy_policy.md",
+    "releases.md",
 ]
 
 EXPECTED_IMAGES = [
@@ -176,7 +183,7 @@ def test_header_footer_and_language_switcher_links() -> None:
 
 def test_language_switcher_preserves_chapter_slug() -> None:
     for lang in ("en", "zh"):
-        for slug in ("02-quire-writer", "download", "mcp"):
+        for slug in ("02-quire-writer", "download", "mcp", "releases"):
             html_file = SITE_DIR / "guide" / lang / slug / "index.html"
             content = html_file.read_text(encoding="utf-8")
             parser = AssetExtractor()
@@ -367,6 +374,168 @@ def test_windows_exe_installer_documented_in_download_guide() -> None:
             "windows-x64.zip",
         ):
             assert token in download_html, f"Missing '{token}' in {lang} download/index.html"
+
+
+def test_releases_data_and_asset_parity() -> None:
+    data_file = ROOT_DIR / "data" / "releases.json"
+    assert data_file.is_file(), "Missing data/releases.json"
+    releases = json.loads(data_file.read_text(encoding="utf-8"))
+    assert len(releases) >= 18, f"Expected >= 18 releases, got {len(releases)}"
+
+    tags = [r["tag"] for r in releases]
+    assert "v1.9.0" in tags and "v0.2.0" in tags
+    assert tags.index("v1.9.0") < tags.index("v0.2.0"), "Releases must be sorted newest-first"
+
+    for rel in releases:
+        for field in ("tag", "published_at", "html_url", "body_en", "body_zh"):
+            assert str(rel.get(field) or "").strip(), f"Missing '{field}' in {rel.get('tag')}"
+        assert rel["html_url"].startswith("https://github.com/aitobox/ATBOffice/releases/")
+        assert not re.search(r"Epic\s*#\d+", rel["body_en"], re.IGNORECASE), (
+            f"Leftover Epic reference in {rel['tag']} body_en"
+        )
+        assert not re.search(r"Epic\s*#\d+", rel["body_zh"], re.IGNORECASE), (
+            f"Leftover Epic reference in {rel['tag']} body_zh"
+        )
+
+    en_js = ROOT_DIR / "docs" / "en" / "javascripts" / "releases-live.js"
+    zh_js = ROOT_DIR / "docs" / "zh" / "javascripts" / "releases-live.js"
+    assert en_js.is_file() and zh_js.is_file()
+    assert en_js.read_text(encoding="utf-8") == zh_js.read_text(encoding="utf-8"), (
+        "EN and ZH releases-live.js must stay byte-for-byte identical"
+    )
+
+    en_css = ROOT_DIR / "docs" / "en" / "stylesheets" / "extra.css"
+    zh_css = ROOT_DIR / "docs" / "zh" / "stylesheets" / "extra.css"
+    assert en_css.read_text(encoding="utf-8") == zh_css.read_text(encoding="utf-8"), (
+        "EN and ZH extra.css must stay byte-for-byte identical"
+    )
+
+
+def test_releases_pages_rendered_and_collapsible() -> None:
+    releases = json.loads((ROOT_DIR / "data" / "releases.json").read_text(encoding="utf-8"))
+    expected_tags = [r["tag"] for r in releases]
+    latest_tag = expected_tags[0]
+
+    for lang in ("en", "zh"):
+        page_path = SITE_DIR / "guide" / lang / "releases" / "index.html"
+        assert page_path.is_file(), f"Missing built releases page: {page_path}"
+        html = page_path.read_text(encoding="utf-8")
+
+        for token in (
+            'id="atb-releases-summary"',
+            'id="atb-releases-live-slot"',
+            'data-releases-api="https://api.github.com/repos/aitobox/ATBOffice/releases?per_page=10"',
+            f'data-latest-static-tag="{latest_tag}"',
+            "releases-live.js",
+        ):
+            assert token in html, f"Missing '{token}' in {page_path}"
+
+        for tag in expected_tags:
+            assert tag in html, f"Missing tag '{tag}' in {page_path}"
+
+        assert "???+" not in html and "??? note" not in html, (
+            f"Raw pymdownx.details syntax leaked into {page_path}"
+        )
+
+        # Latest release details block is open; history details blocks are collapsed
+        details_tags = [
+            d for d in re.findall(r"<details\b[^>]*>", html)
+            if 'id="atb-lang-switcher"' not in d
+        ]
+        assert len(details_tags) == len(expected_tags), (
+            f"Expected {len(expected_tags)} release <details> blocks in {page_path}, found {len(details_tags)}"
+        )
+        assert 'open="open"' in details_tags[0] or " open" in details_tags[0], (
+            f"Expected latest release <details> block to be open by default in {page_path}"
+        )
+        collapsed_count = sum(
+            1 for d in details_tags[1:] if 'open="open"' not in d and " open" not in d
+        )
+        assert collapsed_count == len(details_tags) - 1, (
+            f"Expected all historical release <details> blocks collapsed in {page_path}"
+        )
+
+        # Nav link on index points to releases/
+        index_html = (SITE_DIR / "guide" / lang / "index.html").read_text(encoding="utf-8")
+        assert "releases/" in index_html, f"Missing releases/ link in {lang} index.html"
+
+
+def test_sync_releases_clean_body_helper() -> None:
+    scripts_dir = str(ROOT_DIR / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import sync_releases
+
+    sample_raw = (
+        "# Changelog\r\n\r\n## [1.9.0] - 2027-01-01\r\n\r\n"
+        "### Added\r\n"
+        "* [Agent] **Embedding**: Embed docs via `atboffice.embed` (Epic #1345).\r\n"
+        "- **Packaging**: Added EXE installer (`095ae697`, `7e732f1c`).\r\n"
+        "- **Parity**: Fixed layout (Epic #1064, #1065; `deadbeef`).\r\n"
+        "- **Rounds**: Parity round 5 (fixes #926–#928) by @aitoboxinc in https://github.com/aitobox/ATBOffice/pull/999\r\n\r\n"
+        "## New Contributors\r\n* @someone made their first contribution\r\n\r\n"
+        "**Full Changelog**: https://github.com/aitobox/ATBOffice/compare/v1.8.0...v1.9.0\r\n"
+    )
+    cleaned = sync_releases.clean_release_body(
+        sample_raw, "v1.9.0", "https://github.com/aitobox/ATBOffice/releases/tag/v1.9.0"
+    )
+    for forbidden in ("Epic #", "095ae697", "deadbeef", "#926", "@aitoboxinc", "New Contributors", "# Changelog"):
+        assert forbidden not in cleaned, f"Unexpected '{forbidden}' left in cleaned body: {cleaned}"
+    assert "### Added" in cleaned
+    assert "`atboffice.embed`" in cleaned
+
+    compare_only = "**Full Changelog**: https://github.com/aitobox/ATBOffice/compare/v0.5.0...v0.6.0"
+    cleaned_compare = sync_releases.clean_release_body(
+        compare_only, "v0.6.0", "https://github.com/aitobox/ATBOffice/releases/tag/v0.6.0"
+    )
+    assert "Maintenance and incremental improvements." in cleaned_compare
+    assert "https://github.com/aitobox/ATBOffice/compare/v0.5.0...v0.6.0" in cleaned_compare
+
+
+def test_releases_live_js_runtime_with_node() -> None:
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js not installed; runtime JS check skipped")
+
+    js_path = ROOT_DIR / "docs" / "en" / "javascripts" / "releases-live.js"
+    script = f"""
+    const assert = require('assert');
+    const mod = require({json.dumps(str(js_path))});
+
+    assert.strictEqual(mod.compareSemver('v1.10.0', 'v1.9.0'), 1);
+    assert.strictEqual(mod.compareSemver('v1.9.0', 'v1.9.0'), 0);
+    assert.strictEqual(mod.compareSemver('v1.8.0', 'v1.9.0'), -1);
+
+    assert.strictEqual(mod.isValidReleaseUrl('https://github.com/aitobox/ATBOffice/releases/tag/v2.0.0'), true);
+    assert.strictEqual(mod.isValidReleaseUrl('https://evil.example/releases/tag/v2.0.0'), false);
+
+    const newer = mod.filterNewerReleases([
+      {{ tag_name: 'v1.9.0', draft: false, html_url: 'https://github.com/aitobox/ATBOffice/releases/tag/v1.9.0' }},
+      {{ tag_name: 'v1.10.0', draft: false, html_url: 'https://github.com/aitobox/ATBOffice/releases/tag/v1.10.0', published_at: '2027-01-05T00:00:00Z' }},
+      {{ tag_name: 'v1.11.0', draft: true, html_url: 'https://github.com/aitobox/ATBOffice/releases/tag/v1.11.0' }},
+      {{ tag_name: 'v2.0.0', draft: false, html_url: 'https://evil.example/v2.0.0' }},
+    ], 'v1.9.0');
+    assert.deepStrictEqual(newer.map(r => r.tag_name), ['v1.10.0']);
+
+    const cleaned = mod.cleanLiveMarkdownBody('### Added\\n* [Agent] Feature X (Epic #1064; `abcdef1`)\\n**Full Changelog**: https://example.com');
+    assert.ok(cleaned.includes('### Added'));
+    assert.ok(cleaned.includes('- Feature X'));
+    assert.ok(!cleaned.includes('Epic #1064'));
+    assert.ok(!cleaned.includes('abcdef1'));
+    assert.ok(!cleaned.includes('Full Changelog'));
+    """
+    result = subprocess.run([node, "-e", script], capture_output=True, text=True, check=False)
+    assert result.returncode == 0, f"Node.js assertion failed:\n{result.stderr}"
+
+
+def test_version_management_skill_exists() -> None:
+    skill_md = ROOT_DIR / ".agents" / "skills" / "atboffice-version-management" / "SKILL.md"
+    assert skill_md.is_file(), f"Missing skill file: {skill_md}"
+    content = skill_md.read_text(encoding="utf-8")
+    assert "name: atboffice-version-management" in content
+    assert "description:" in content
+    assert "scripts/sync_releases.py fetch" in content
+    assert "scripts/sync_releases.py render" in content
 
 
 
