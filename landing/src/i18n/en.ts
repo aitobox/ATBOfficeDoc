@@ -30,13 +30,13 @@ export const en: LandingCopy = {
     ctaLabels: {
       default: 'Download Free for Your Computer',
       macos: 'Download Free for macOS (.dmg)',
-      windows: 'Download Free for Windows',
+      windows: 'Download Free for Windows (.exe)',
       linux: 'Download Free for Linux',
     },
     osSubtext: {
       default: 'Available free for macOS, Windows, and Linux.',
       detectedPrefix: 'Detected for your computer.',
-      switchPlatformsLink: 'See all platforms, DMG / ZIP & Linux repos',
+      switchPlatformsLink: 'See all platforms, DMG / EXE / ZIP & Linux repos',
     },
     githubCta: 'View Source on GitHub',
     guideCta: '5-Minute Quick Start',
@@ -215,9 +215,12 @@ export const en: LandingCopy = {
         name: 'Windows',
         requirement: 'Windows 10 / 11 (64-bit)',
         description:
-          'Clean portable bundle with everything inside — no cluttered background services or registry bloat.',
-        primaryCta: 'Download Windows .zip',
-        hint: 'Unzip the downloaded folder and double-click atboffice.exe to start.',
+          'Choose the one-click .exe installer or the clean portable .zip bundle — no ads, no background bloat, and built-in local AI Assistant (MCP).',
+        primaryCta: 'Download Windows Installer (.exe)',
+        recommendedBadge: 'Recommended',
+        secondaryCta: 'Download .zip Portable',
+        secondaryGuideCta: 'Installer & Portable Guide',
+        hint: 'Run the .exe installer for quick guided setup, or unzip the portable archive and launch atboffice.exe. Both support in-app updates.',
       },
       linux: {
         name: 'Linux',

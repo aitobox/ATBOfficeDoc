@@ -48,9 +48,35 @@ The **Mac App Store** edition of ATBOffice is currently under review and will be
 
 ## 2. Windows
 
-ATBOffice ships as a self-contained portable archive for **64-bit Windows (`x64` / `x86_64`, Windows 10 or Windows 11)** with Python, Qt 6, bundled CJK fonts, spelling dictionaries, and the [AI Assistant (MCP) server](mcp.md) included—no separate installer or runtime setup required.
+ATBOffice ships in two self-contained formats for **64-bit Windows (`x64` / `x86_64`, Windows 10 or Windows 11)**: the **one-click `.exe` installer (recommended)** and the **portable `.zip` archive**. Both bundle Python, Qt 6, CJK fonts, spelling dictionaries, and the [AI Assistant (MCP) server](mcp.md)—no separate runtime setup required.
 
-### 2.1 Portable ZIP Archive (`x64`)
+| Option | Best for | Filename |
+| :--- | :--- | :--- |
+| **One-Click Installer (`.exe`, Recommended)** | Everyday users: guided wizard setup, shortcuts, and standard uninstall in Windows Settings | `ATBOffice-<version>-windows-x64-setup.exe` |
+| **Portable ZIP Archive (`.zip`)** | Power users or no-install workflows: extract and run from a custom folder or USB drive | `ATBOffice-<version>-windows-x64.zip` |
+
+### 2.1 One-Click Installer (`.exe`, Recommended)
+
+Download the Windows setup installer from either channel below:
+
+- **GitHub Releases**: [github.com/aitobox/ATBOffice/releases](https://github.com/aitobox/ATBOffice/releases)
+- **Download Mirror**: [storage.aitobox.com/@s/atbcenter/ATBOffice](https://storage.aitobox.com/@s/atbcenter/ATBOffice)
+  - **`ATBOffice-<version>-windows-x64-setup.exe`**: One-click setup wizard for 64-bit Windows (`x64`)
+
+1. Double-click `ATBOffice-<version>-windows-x64-setup.exe` to start the setup wizard.
+2. Follow the prompts to finish installing (creates Start Menu shortcuts, optional Desktop shortcut, and supports standard removal under **Settings → Apps**).
+3. Launch **ATBOffice** from the Desktop shortcut or Start Menu.
+
+- **Verify Checksum & SmartScreen**:
+  - Verify the installer in PowerShell before running it and compare the hash against its `.sha256` sidecar or `checksums.txt`:
+    ```powershell
+    Get-FileHash .\ATBOffice-<version>-windows-x64-setup.exe -Algorithm SHA256
+    ```
+
+  - If Windows SmartScreen displays *"Windows protected your PC"* on first run, confirm the SHA-256 hash above, then click **More info → Run anyway**.
+- **Updates**: Supports **in-app updates** (**Check for Updates** in the Start Center or **Help → Check for Updates**, verified via SHA-256).
+
+### 2.2 Portable ZIP Archive (`x64`)
 
 Download the portable Windows archive from either channel below:
 
@@ -236,6 +262,7 @@ All downloadable release packages across macOS, Windows, and Linux follow the un
 |---|---|---|---|
 | `ATBOffice-<ver>-macos-arm64.dmg` | macOS 12+ | Apple Silicon (`arm64`) | Signed & notarized standalone macOS disk image installer |
 | `ATBOffice-<ver>-macos-arm64-mas.pkg` | macOS 12+ | Apple Silicon (`arm64`) | Signed Mac App Store submission bundle *(for Apple Transporter / App Store Connect upload only — not for direct end-user installation)* |
+| `ATBOffice-<ver>-windows-x64-setup.exe` | Windows 10/11 | `x64` (`x86_64`) | One-click Windows setup installer (recommended for guided setup & shortcuts) |
 | `ATBOffice-<ver>-windows-x64.zip` | Windows 10/11 | `x64` (`x86_64`) | Portable Windows archive (`ATBOffice/atboffice.exe`, no installer required) |
 | `ATBOffice-<ver>-linux-x86_64.AppImage` | Linux | `x86_64` | Single-file portable AppImage (supports in-app updates) |
 | `ATBOffice-<ver>-linux-x86_64.tar.gz` | Linux | `x86_64` | Extract-and-run portable archive |

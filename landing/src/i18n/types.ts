@@ -40,6 +40,7 @@ export interface PlatformDownloadCopy {
   primaryCta: string;
   recommendedBadge?: string;
   secondaryCta?: string;
+  secondaryGuideCta?: string;
   hint: string;
 }
 

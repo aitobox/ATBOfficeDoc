@@ -30,13 +30,13 @@ export const zh: LandingCopy = {
     ctaLabels: {
       default: '免费下载，立即试用',
       macos: '免费下载 macOS 版（.dmg）',
-      windows: '免费下载 Windows 版',
+      windows: '免费下载 Windows 版（.exe）',
       linux: '免费下载 Linux 版',
     },
     osSubtext: {
       default: '免费支持 macOS、Windows 与 Linux 三大系统。',
       detectedPrefix: '已为你匹配当前系统。',
-      switchPlatformsLink: '查看全部平台与 DMG / ZIP / Linux 软件源',
+      switchPlatformsLink: '查看全部平台与 DMG / EXE / ZIP / Linux 软件源',
     },
     githubCta: '查看 GitHub 源码',
     guideCta: '5 分钟快速上手',
@@ -215,9 +215,12 @@ export const zh: LandingCopy = {
         name: 'Windows',
         requirement: 'Windows 10 / 11（64 位）',
         description:
-          '干净独立的绿色便携压缩包，不往系统后台塞多余服务，也不用担心全家桶捆绑。',
-        primaryCta: '下载 Windows .zip 便携版',
-        hint: '下载后解压文件夹，双击里面的 atboffice.exe 即可直接运行。',
+          '提供一键安装程序与免安装绿色便携版，无广告、无后台驻留、不捆绑全家桶，内置本地 AI 助手（MCP）。',
+        primaryCta: '下载 Windows 安装包（.exe）',
+        recommendedBadge: '推荐',
+        secondaryCta: '下载 .zip 便携版',
+        secondaryGuideCta: '安装与便携版说明',
+        hint: '安装版双击一路下一步即可完成安装；便携版解压后运行 atboffice.exe 即可使用，两版均支持应用内更新。',
       },
       linux: {
         name: 'Linux',

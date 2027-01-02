@@ -304,6 +304,9 @@ def test_landing_pages_assets_links_and_seo() -> None:
         assert f"/guide/{lang}/download/" in parser.hrefs, (
             f"Missing download guide link '/guide/{lang}/download/' in {page_path}"
         )
+        assert f"/guide/{lang}/download/#2-windows" in parser.hrefs, (
+            f"Missing Windows download guide link '/guide/{lang}/download/#2-windows' in {page_path}"
+        )
         assert f"/guide/{lang}/01-first-5-minutes/" in parser.hrefs, (
             f"Missing quick start link in {page_path}"
         )
@@ -314,10 +317,56 @@ def test_landing_pages_assets_links_and_seo() -> None:
             f"Missing privacy policy link in {page_path}"
         )
 
+        # Windows dynamic release asset hooks & GitHub Releases API endpoint
+        for token in (
+            'data-release-asset="-windows-x64-setup.exe"',
+            'data-release-asset="-windows-x64.zip"',
+            'data-windows-asset="-windows-x64-setup.exe"',
+            "https://api.github.com/repos/aitobox/ATBOffice/releases/latest",
+        ):
+            assert token in html, f"Missing '{token}' in {page_path}"
+
         # SEO hreflang & anti-FOUC theme check
         assert 'hreflang="en" href="https://office.aitobox.com/en/"' in html
         assert 'hreflang="zh-Hans" href="https://office.aitobox.com/zh/"' in html
         assert 'hreflang="x-default" href="https://office.aitobox.com/en/"' in html
         assert "localStorage.getItem('theme')" in html
+
+
+def test_mcp_multiplatform_tabs_rendered() -> None:
+    for lang in ("en", "zh"):
+        mcp_html = (SITE_DIR / "guide" / lang / "mcp" / "index.html").read_text(
+            encoding="utf-8"
+        )
+        assert "tabbed-set" in mcp_html, f"Expected rendered tabbed-set in {lang} mcp.md"
+        assert '=== "macOS"' not in mcp_html, f"Raw tab syntax leaked in {lang} mcp.md"
+        assert '=== "Windows"' not in mcp_html, f"Raw tab syntax leaked in {lang} mcp.md"
+        assert "content.tabs.link" in mcp_html, (
+            f"Expected content.tabs.link enabled in {lang} mcp/index.html"
+        )
+        for token in (
+            "macOS",
+            "Windows",
+            "Linux",
+            "atboffice_launcher",
+            "atboffice.exe",
+            "/usr/bin/atboffice",
+            "claude_desktop_config.json",
+        ):
+            assert token in mcp_html, f"Missing '{token}' in {lang} mcp/index.html"
+
+
+def test_windows_exe_installer_documented_in_download_guide() -> None:
+    for lang in ("en", "zh"):
+        download_html = (SITE_DIR / "guide" / lang / "download" / "index.html").read_text(
+            encoding="utf-8"
+        )
+        for token in (
+            'id="2-windows"',
+            "windows-x64-setup.exe",
+            "windows-x64.zip",
+        ):
+            assert token in download_html, f"Missing '{token}' in {lang} download/index.html"
+
 
 

@@ -139,10 +139,14 @@ const copy = getCopy(lang);
         if (heroCta && heroCtaLabel) {
           var osUrl = heroCta.getAttribute('data-' + detectedOS + '-url');
           var osLabel = heroCta.getAttribute('data-' + detectedOS + '-label');
+          var osAsset = heroCta.getAttribute('data-' + detectedOS + '-asset');
           if (osUrl && osLabel) {
             heroCta.setAttribute('href', osUrl);
             heroCta.setAttribute('target', '_blank');
             heroCta.setAttribute('rel', 'noopener noreferrer');
+            if (osAsset) {
+              heroCta.setAttribute('data-release-asset', osAsset);
+            }
             heroCtaLabel.textContent = osLabel;
             if (heroSubtext && heroSubtextMsg) {
               var prefix = heroSubtext.getAttribute('data-detected-prefix');
@@ -162,6 +166,93 @@ const copy = getCopy(lang);
           }
         }
       }
+
+      // 2b. Progressive enhancement: resolve latest GitHub Release direct asset URLs
+      (function () {
+        var downloadSection = document.getElementById('download');
+        var assetLinks = document.querySelectorAll('[data-release-asset]');
+        if (!downloadSection || assetLinks.length === 0 || typeof window.fetch !== 'function') {
+          return;
+        }
+        var apiUrl = downloadSection.getAttribute('data-releases-api');
+        var allowedPrefix = downloadSection.getAttribute('data-releases-prefix');
+        if (!apiUrl || !allowedPrefix) {
+          return;
+        }
+
+        var CACHE_KEY = 'atboffice_latest_release_assets_v1';
+        var CACHE_TTL_MS = 600000;
+
+        function applyAssets(assets) {
+          if (!Array.isArray(assets)) return;
+          assetLinks.forEach(function (el) {
+            var suffix = el.getAttribute('data-release-asset');
+            if (!suffix) return;
+            var target = suffix.toLowerCase();
+            for (var i = 0; i < assets.length; i += 1) {
+              var item = assets[i];
+              if (
+                item &&
+                typeof item.name === 'string' &&
+                typeof item.url === 'string' &&
+                item.url.indexOf(allowedPrefix) === 0 &&
+                item.name.toLowerCase().endsWith(target)
+              ) {
+                el.setAttribute('href', item.url);
+                break;
+              }
+            }
+          });
+        }
+
+        try {
+          var raw = sessionStorage.getItem(CACHE_KEY);
+          if (raw) {
+            var cached = JSON.parse(raw);
+            if (
+              cached &&
+              typeof cached.ts === 'number' &&
+              Date.now() - cached.ts < CACHE_TTL_MS &&
+              Array.isArray(cached.assets)
+            ) {
+              applyAssets(cached.assets);
+              return;
+            }
+          }
+        } catch (_) {}
+
+        window
+          .fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } })
+          .then(function (res) {
+            if (!res.ok) return null;
+            return res.json();
+          })
+          .then(function (data) {
+            if (!data || !Array.isArray(data.assets)) return;
+            var assets = [];
+            for (var i = 0; i < data.assets.length; i += 1) {
+              var asset = data.assets[i];
+              if (
+                asset &&
+                typeof asset.name === 'string' &&
+                typeof asset.browser_download_url === 'string' &&
+                asset.browser_download_url.indexOf(allowedPrefix) === 0
+              ) {
+                assets.push({ name: asset.name, url: asset.browser_download_url });
+              }
+            }
+            if (assets.length > 0) {
+              try {
+                sessionStorage.setItem(
+                  CACHE_KEY,
+                  JSON.stringify({ ts: Date.now(), assets: assets })
+                );
+              } catch (_) {}
+              applyAssets(assets);
+            }
+          })
+          .catch(function () {});
+      })();
 
       // 3. Pill-tab screenshot switcher (Hero 3-app preview + Showcase sections)
       document.querySelectorAll('.tabs-container').forEach(function (container) {

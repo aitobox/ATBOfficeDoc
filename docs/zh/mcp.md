@@ -50,37 +50,122 @@ ATBOffice 内置了一个名叫 **MCP**（*Model Context Protocol*）的本地�
 3. 下面的两个单选保持默认第一个：**智能模式**（`Smart mode: edit the documents open on screen, or work on files directly when ATBOffice is not running`）。
 4. 点左下角的 **测试连接**（`Test Connection`），确认旁边出现 **`Connected. Tools available: 15`**。
 5. 点最左边的 **复制**（`Copy`）按钮。
-6. 看文本框正上方那行小字——它写明了该粘贴到哪个文件里（例如 macOS 版 Claude Desktop 是 `~/Library/Application Support/Claude/claude_desktop_config.json`）。用记事本或任意文本编辑器打开那个文件，粘贴保存即可。
+6. 看文本框正上方那行小字——它写明了该粘贴到哪个文件里（三大系统具体路径见下方对应页签）。用记事本或任意文本编辑器打开那个文件，粘贴保存即可。
 
 ![ATBOffice AI 助手（MCP）控制台：Claude Desktop 的 Stdio 客户端配置界面](images/mcp-console-client-claude.png)
-*照着界面从上到下走就行：① 确认左上角蓝点显示 `Listening on...`；② 选好 **Claude Desktop** 和 **Smart mode**；③ 点 **Test Connection** 看到 **`Connected. Tools available: 15`**；④ 点 **Copy** 复制整段配置。*
+*照着界面从上到下走就行：① 确认左上角蓝点显示 `Listening on...`；② 选好 **Claude Desktop** 和 **Smart mode**；③ 点 **Test Connection** 看到 **`Connected. Tools available: 15`**；④ 点 **Copy** 复制整段配置。（Windows 与 Linux 的控制台界面布局与操作完全一致，点击 **Copy** 会自动填入本机真实路径。）*
 
-粘贴出来的配置在 macOS 上长这样（供核对参考）：
+按你的操作系统切换下方页签核对路径与配置（切一次，整页的平台页签都会同步切换）：
 
-```json
-{
-  "mcpServers": {
-    "atboffice": {
-      "command": "/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher",
-      "args": [
-        "--mcp"
-      ]
+=== "macOS"
+
+    **常见 AI 客户端配置文件位置**
+
+    - **Claude Desktop**：`~/Library/Application Support/Claude/claude_desktop_config.json`
+    - **Cursor**：`~/.cursor/mcp.json`
+    - **Antigravity**：`~/.gemini/antigravity/mcp_config.json`
+
+    **标准 JSON 配置参考**
+
+    ```json
+    {
+      "mcpServers": {
+        "atboffice": {
+          "command": "/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher",
+          "args": [
+            "--mcp"
+          ]
+        }
+      }
     }
-  }
-}
-```
+    ```
 
-如果你用的是 **Claude Code**，也可以直接在终端贴下面这一行命令搞定：
+    **Claude Code 一行命令**
 
-```bash
-claude mcp add --scope user atboffice -- /Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher --mcp
-```
+    ```bash
+    claude mcp add --scope user atboffice -- /Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher --mcp
+    ```
+
+    !!! important "macOS 特别提醒"
+
+        点控制台里的 **Copy** 会自动填入正确路径。如果手动填写，请务必使用 `/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher`（`Info.plist` 中真正的 `CFBundleExecutable`）。**不要**填 `.../Contents/MacOS/ATBOffice`——在大小写不敏感的 APFS 上，它会指向 `../Resources/atboffice` 数据目录符号链接，直接启动会报 `PermissionError: [Errno 13] Permission denied`。另外，**Mac App Store** 版本受沙盒限制不含本地 MCP，请改用[下载与安装](download.md)中的公证 DMG 版本。
+
+=== "Windows"
+
+    **常见 AI 客户端配置文件位置**
+
+    - **Claude Desktop**：`%APPDATA%\Claude\claude_desktop_config.json`（通常在 `C:\Users\<你的用户名>\AppData\Roaming\Claude\claude_desktop_config.json`，可在文件资源管理器地址栏直接输入 `%APPDATA%\Claude` 打开）
+    - **Cursor**：`%USERPROFILE%\.cursor\mcp.json`
+    - **Antigravity**：`%USERPROFILE%\.gemini\antigravity\mcp_config.json`
+
+    **标准 JSON 配置参考**（把路径换成你解压便携包后的实际位置，例如 `%LOCALAPPDATA%\ATBOffice` 或 `D:\Apps\ATBOffice`）
+
+    ```json
+    {
+      "mcpServers": {
+        "atboffice": {
+          "command": "C:\\Users\\<你的用户名>\\AppData\\Local\\ATBOffice\\atboffice.exe",
+          "args": [
+            "--mcp"
+          ]
+        }
+      }
+    }
+    ```
+
+    **Claude Code 一行命令**（PowerShell / 命令提示符）
+
+    ```powershell
+    claude mcp add --scope user atboffice -- "C:\Users\<你的用户名>\AppData\Local\ATBOffice\atboffice.exe" --mcp
+    ```
+
+    !!! note "Windows 特别提醒"
+
+        - JSON 文件里的反斜杠必须双写为 `\\`（直接点控制台里的 **Copy** 会自动转义，无需手写）。
+        - 若使用的是免安装 `.zip` 便携版，日后挪动解压文件夹位置后请回到 MCP 控制台重新点一次 **Copy** 更新路径；`.exe` 安装版使用固定安装目录，无需担心路径变动。
+        - 首次运行如遇 Windows SmartScreen 提示“Windows 已保护你的电脑”，请按[下载与安装](download.md)核对 SHA-256 哈希后点击**更多信息 → 仍要运行**。
+
+=== "Linux"
+
+    **常见 AI 客户端配置文件位置**
+
+    - **Claude Desktop**：`~/.config/Claude/claude_desktop_config.json`
+    - **Cursor**：`~/.cursor/mcp.json`
+    - **Antigravity**：`~/.gemini/antigravity/mcp_config.json`
+
+    **不同安装方式对应的可执行文件路径**
+
+    - 通过 `apt` / `dnf` / `zypper` / AUR（`.deb`、`.rpm`、`atboffice-bin`）安装：`/usr/bin/atboffice`
+    - 便携 **AppImage**：`/path/to/ATBOffice-<version>-linux-x86_64.AppImage`（控制台会自动写入 `.AppImage` 文件本体路径，而非临时挂载目录）
+    - 便携 **`.tar.gz`**：`/path/to/ATBOffice-<version>-linux-x86_64/bin/atboffice`
+
+    **标准 JSON 配置参考**（以包管理器安装为例；AppImage / `.tar.gz` 请换成上方对应路径）
+
+    ```json
+    {
+      "mcpServers": {
+        "atboffice": {
+          "command": "/usr/bin/atboffice",
+          "args": [
+            "--mcp"
+          ]
+        }
+      }
+    }
+    ```
+
+    **Claude Code 一行命令**（AppImage 或 `.tar.gz` 请替换为对应绝对路径）
+
+    ```bash
+    claude mcp add --scope user atboffice -- /usr/bin/atboffice --mcp
+    ```
+
+    !!! note "Linux 特别提醒"
+
+        使用 **AppImage** 时，请确认已赋予可执行权限（`chmod +x`）；若后续升级更换了带版本号的 `.AppImage` 文件名，或移动了文件位置，请回到 MCP 控制台重新点一次 **Copy** 更新路径。如果系统缺少 FUSE 2（`libfuse2` / `libfuse2t64`），推荐改用官方软件源安装（`.deb` / `.rpm`）或便携 `.tar.gz`。
 
 > [!TIP]
-> **配置文件里本来就有其他内容？** 别删掉原有的配置，只要把 `"atboffice": { ... }` 这一小块放进已有的 `"mcpServers": { ... }` 大括号里面，注意和上一项之间加一个英文逗号 `,`。在 **Windows** 上控制台会自动填入 `atboffice.exe` 的路径；在 **Linux** 上会自动填入 `atboffice`。
-
-> [!IMPORTANT]
-> **macOS 路径特别提醒：** 点控制台里的 **Copy** 会自动填入正确路径。如果手动填写，请务必使用 `/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher`（`Info.plist` 中真正的 `CFBundleExecutable`）。**不要**填 `.../Contents/MacOS/ATBOffice`——在大小写不敏感的 APFS 上，它会指向 `../Resources/atboffice` 数据目录符号链接，直接启动会报 `PermissionError: [Errno 13] Permission denied`。
+> **配置文件里本来就有其他内容？** 别删掉原有的配置，只要把 `"atboffice": { ... }` 这一小块放进已有的 `"mcpServers": { ... }` 大括号里面，注意和上一项之间加一个英文逗号 `,`。
 
 ---
 
@@ -127,7 +212,7 @@ claude mcp add --scope user atboffice -- /Applications/ATBOffice.app/Contents/Ma
 - **后台批量转 PDF：** *“把 `/Users/me/Desktop/reports` 文件夹里的所有 `.docx` 都转成 PDF。”*
 
 > [!TIP]
-> 让 AI 去打开、转换或保存**还没在窗口里打开**的文件时，记得把**完整文件夹路径**写清楚（macOS 如 `/Users/me/Desktop/reports`，Windows 如 `C:\Users\me\Desktop\reports`），因为 AI 软件和 ATBOffice 默认看的地方可能不一样。
+> 让 AI 去打开、转换或保存**还没在窗口里打开**的文件时，记得把**完整文件夹路径**写清楚（macOS 如 `/Users/me/Desktop/reports`，Windows 如 `C:\Users\me\Desktop\reports`，Linux 如 `/home/me/Desktop/reports`），因为 AI 软件和 ATBOffice 默认看的地方可能不一样。
 
 ---
 
@@ -198,7 +283,7 @@ claude mcp add --scope user atboffice -- /Applications/ATBOffice.app/Contents/Ma
 - **只认你这台电脑：** 服务器只监听本机地址（`127.0.0.1`），每次启动都会换一把新的随机钥匙（令牌），同 Wi-Fi 下的别人连不进来。
 - **可锁死在已打开的文档里：** 勾上**仅限当前打开的文档**后，AI 就不能擅自打开、新建或覆盖硬盘上的其他文件。
 - **不会手滑丢文件或覆盖旧稿：** 未保存的文档不能被直接关掉；覆盖已有文件必须明确确认；受密码保护的文件保存后依然保留密码。
-- **日志只留在本机：** 操作记录存在 `~/.atboffice/logs/mcp-history.jsonl`（仅你的系统帐户可读，上限约 15 MB），密码和令牌会自动抹成 `"***"`。
+- **日志只留在本机：** 操作记录存在 `~/.atboffice/logs/mcp-history.jsonl`（Windows 为 `%USERPROFILE%\.atboffice\logs\mcp-history.jsonl`，仅你的系统帐户可读，上限约 15 MB），密码和令牌会自动抹成 `"***"`。
 - **ATBOffice 不上传任何东西：** ATBOffice 本身不会向互联网发数据。但你让 AI 读的内容会发给对应的 AI 服务商，适用该服务商的隐私政策。
 
 ---
@@ -208,6 +293,8 @@ claude mcp add --scope user atboffice -- /Applications/ATBOffice.app/Contents/Ma
 | 遇到什么情况 / 报错 | 怎么解决 |
 | :--- | :--- |
 | macOS 报 `PermissionError: [Errno 13] Permission denied` | 配置写成了 `.../Contents/MacOS/ATBOffice`（在大小写不敏感 APFS 上会指向数据目录符号链接）。请改用 `/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher`（或直接在控制台点 **Copy**）。 |
+| Windows：JSON 报错或提示找不到 `atboffice.exe` | 检查 JSON 中路径反斜杠是否双写为 `\\`，以及是否移动了便携包解压目录；直接回 MCP 控制台点 **Copy** 重新粘贴最省心。 |
+| Linux：AppImage 更新后连不上，或提示权限 / FUSE 错误 | 升级换了带版本号的文件名后需回控制台重新点 **Copy**；确认已执行 `chmod +x`；缺少 FUSE 2 时建议改用 `.deb` / `.rpm` 或 `.tar.gz` 安装。 |
 | AI 说看不到我打开的文档 | 请确认在连线前已经在 ATBOffice 里点了**启动 MCP 服务器**，然后完全重启或重连 AI 软件。 |
 | 重启 ATBOffice 后 Streamable HTTP 连不上了 | 每次重启服务器都会生成新令牌。回 **Client Setup** 点一次 **Copy** 重新粘贴——或者改用**方法 1** 就再也不用重贴了。 |
 | 提示 `The ATBOffice desktop MCP server is no longer reachable` | 对话中途关闭了 ATBOffice 或停掉了 MCP。为了防止在你不注意时继续改文件，连接会主动报错停止。重新启动 MCP 并重连 AI 软件即可。 |
@@ -218,7 +305,7 @@ claude mcp add --scope user atboffice -- /Applications/ATBOffice.app/Contents/Ma
 | 提示 `stale_revision` | 你和 AI 刚好同时改了文档。让 AI 重新读一遍文档再改就行。 |
 | `show_document` 返回 `no_gui` | 当前处于纯后台模式，没有桌面窗口。先打开 ATBOffice 桌面程序并启动 MCP 即可。 |
 | 提示 `未安装 MCP 组件` / `McpUnavailableError` | 只有从 Python 源码运行且没装可选依赖时才会出现。执行 `python -m pip install -e ".[mcp]"` 即可。 |
-| 还是搞不定？ | 在终端运行 `atboffice --mcp --log-level DEBUG` 查看详细报错日志。 |
+| 还是搞不定？ | 在终端加上 `--mcp --log-level DEBUG` 查看详细报错日志：macOS 运行 `/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher --mcp --log-level DEBUG`，Windows 运行 `atboffice.exe --mcp --log-level DEBUG`，Linux / 源码运行 `atboffice --mcp --log-level DEBUG`。 |
 
 ---
 
@@ -230,18 +317,55 @@ claude mcp add --scope user atboffice -- /Applications/ATBOffice.app/Contents/Ma
 
 如果希望自动化脚本绝不连接桌面窗口，请加上 `--headless` 参数：
 
-```json
-{
-  "mcpServers": {
-    "atboffice-headless": {
-      "command": "/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher",
-      "args": ["--mcp", "--headless"]
-    }
-  }
-}
-```
+=== "macOS"
 
-也可以直接使用 `atboffice-mcp` 命令行别名并在启动时预打开文档：
+    ```json
+    {
+      "mcpServers": {
+        "atboffice-headless": {
+          "command": "/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher",
+          "args": [
+            "--mcp",
+            "--headless"
+          ]
+        }
+      }
+    }
+    ```
+
+=== "Windows"
+
+    ```json
+    {
+      "mcpServers": {
+        "atboffice-headless": {
+          "command": "C:\\Users\\<你的用户名>\\AppData\\Local\\ATBOffice\\atboffice.exe",
+          "args": [
+            "--mcp",
+            "--headless"
+          ]
+        }
+      }
+    }
+    ```
+
+=== "Linux"
+
+    ```json
+    {
+      "mcpServers": {
+        "atboffice-headless": {
+          "command": "/usr/bin/atboffice",
+          "args": [
+            "--mcp",
+            "--headless"
+          ]
+        }
+      }
+    }
+    ```
+
+Linux 软件源或 Python 源码安装（已加入 `PATH`）时，也可以直接使用 `atboffice-mcp` 命令行别名并在启动时预打开文档：
 
 ```bash
 atboffice-mcp report.docx financials.xlsx
@@ -282,6 +406,6 @@ open_document / list_sessions  →  list_commands  →  describe_command  →  e
 
 ### 底层安全实现细节
 
-- **运行时发现文件：** `~/.atboffice/mcp-runtime.json`（`0600` 仅当前帐户可读；桌面 MCP 服务停止后自动删除）。
+- **运行时发现文件：** `~/.atboffice/mcp-runtime.json`（Windows 为 `%USERPROFILE%\.atboffice\mcp-runtime.json`；`0600` 仅当前帐户可读，桌面 MCP 服务停止后自动删除）。
 - **令牌校验：** 每次启动生成全新的 32 字节加密随机 Bearer 令牌，使用常量时间比对（`secrets.compare_digest`），未认证请求返回 `401 Unauthorized`。
 - **日志脱敏：** 键名匹配 `password`、`passcode`、`token`、`secret` 或 `authorization` 的字段自动替换为 `"***"`，过大的 base64 内容自动截断为字节大小摘要。

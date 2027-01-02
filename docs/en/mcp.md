@@ -50,37 +50,122 @@ Most people should use **Method 1**. Only use **Method 2** if your AI app specif
 3. Keep the first option selected: **Smart mode: edit the documents open on screen, or work on files directly when ATBOffice is not running**.
 4. Click **Test Connection** at the bottom — confirm it says **`Connected. Tools available: 15`**.
 5. Click **Copy** at the bottom-left.
-6. Look at the line right above the text box — it tells you exactly which file to open (for example, on macOS for Claude Desktop: `~/Library/Application Support/Claude/claude_desktop_config.json`). Open that file in any text editor, paste the copied text inside, and save it.
+6. Look at the line right above the text box — it tells you exactly which file to open (see the tab for your operating system below). Open that file in any text editor, paste the copied text inside, and save it.
 
 ![ATBOffice AI Assistant (MCP) Console showing Claude Desktop stdio client setup](images/mcp-console-client-claude.png)
-*Follow the console top to bottom: confirm the blue `Listening on...` dot (1), select **Claude Desktop** and **Smart mode** (2), check **`Connected. Tools available: 15`** with **Test Connection** (3), then click **Copy** (4).*
+*Follow the console top to bottom: confirm the blue `Listening on...` dot (1), select **Claude Desktop** and **Smart mode** (2), check **`Connected. Tools available: 15`** with **Test Connection** (3), then click **Copy** (4). (The console layout and buttons are identical on Windows and Linux — clicking **Copy** automatically inserts the right path for your machine.)*
 
-For reference, here is what the copied text looks like on macOS:
+Pick your operating system below to check config paths, sample JSON, and platform tips (switching once updates every platform tab on this page):
 
-```json
-{
-  "mcpServers": {
-    "atboffice": {
-      "command": "/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher",
-      "args": [
-        "--mcp"
-      ]
+=== "macOS"
+
+    **Config file locations**
+
+    - **Claude Desktop**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - **Cursor**: `~/.cursor/mcp.json`
+    - **Antigravity**: `~/.gemini/antigravity/mcp_config.json`
+
+    **Sample JSON configuration**
+
+    ```json
+    {
+      "mcpServers": {
+        "atboffice": {
+          "command": "/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher",
+          "args": [
+            "--mcp"
+          ]
+        }
+      }
     }
-  }
-}
-```
+    ```
 
-And if you use **Claude Code**, you can add it with one line in your terminal:
+    **Claude Code one-line command**
 
-```bash
-claude mcp add --scope user atboffice -- /Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher --mcp
-```
+    ```bash
+    claude mcp add --scope user atboffice -- /Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher --mcp
+    ```
+
+    !!! important "macOS Notes"
+
+        Clicking **Copy** in the console always fills in the right path automatically. If you ever type it by hand, always use `/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher` (the app's real `CFBundleExecutable`). Do **not** use `.../Contents/MacOS/ATBOffice` — on case-insensitive APFS, it resolves to the `../Resources/atboffice` data directory symlink and fails with `PermissionError: [Errno 13] Permission denied`. Also note that the **Mac App Store** build runs in Apple's App Sandbox without local MCP; use the notarized DMG from [Download & Install](download.md) instead.
+
+=== "Windows"
+
+    **Config file locations**
+
+    - **Claude Desktop**: `%APPDATA%\Claude\claude_desktop_config.json` (usually `C:\Users\<YourName>\AppData\Roaming\Claude\claude_desktop_config.json` — type `%APPDATA%\Claude` in File Explorer's address bar to open it)
+    - **Cursor**: `%USERPROFILE%\.cursor\mcp.json`
+    - **Antigravity**: `%USERPROFILE%\.gemini\antigravity\mcp_config.json`
+
+    **Sample JSON configuration** (replace with the folder where you extracted the portable ZIP, such as `%LOCALAPPDATA%\ATBOffice` or `D:\Apps\ATBOffice`)
+
+    ```json
+    {
+      "mcpServers": {
+        "atboffice": {
+          "command": "C:\\Users\\<YourName>\\AppData\\Local\\ATBOffice\\atboffice.exe",
+          "args": [
+            "--mcp"
+          ]
+        }
+      }
+    }
+    ```
+
+    **Claude Code one-line command** (PowerShell / Command Prompt)
+
+    ```powershell
+    claude mcp add --scope user atboffice -- "C:\Users\<YourName>\AppData\Local\ATBOffice\atboffice.exe" --mcp
+    ```
+
+    !!! note "Windows Notes"
+
+        - Backslashes inside JSON must be doubled (`\\`). Clicking **Copy** in the MCP Console escapes them automatically.
+        - If you use the portable `.zip` edition and ever move the extracted folder, reopen the MCP Console and click **Copy** again to update the path; the `.exe` installer uses a fixed install directory.
+        - If Windows SmartScreen displays *"Windows protected your PC"* on first launch, verify the SHA-256 hash as shown in [Download & Install](download.md), then click **More info → Run anyway**.
+
+=== "Linux"
+
+    **Config file locations**
+
+    - **Claude Desktop**: `~/.config/Claude/claude_desktop_config.json`
+    - **Cursor**: `~/.cursor/mcp.json`
+    - **Antigravity**: `~/.gemini/antigravity/mcp_config.json`
+
+    **Executable path by installation method**
+
+    - Package manager (`apt` / `dnf` / `zypper` / AUR — `.deb`, `.rpm`, `atboffice-bin`): `/usr/bin/atboffice`
+    - Portable **AppImage**: `/path/to/ATBOffice-<version>-linux-x86_64.AppImage` (the console records the `.AppImage` file path itself, not the temporary mount directory)
+    - Portable **`.tar.gz`**: `/path/to/ATBOffice-<version>-linux-x86_64/bin/atboffice`
+
+    **Sample JSON configuration** (package manager example; substitute the path above for AppImage or `.tar.gz`)
+
+    ```json
+    {
+      "mcpServers": {
+        "atboffice": {
+          "command": "/usr/bin/atboffice",
+          "args": [
+            "--mcp"
+          ]
+        }
+      }
+    }
+    ```
+
+    **Claude Code one-line command** (substitute your absolute path for AppImage or `.tar.gz`)
+
+    ```bash
+    claude mcp add --scope user atboffice -- /usr/bin/atboffice --mcp
+    ```
+
+    !!! note "Linux Notes"
+
+        When using an **AppImage**, make sure it is executable (`chmod +x`). If you upgrade to a new version with a different filename or move the file, reopen the MCP Console and click **Copy** again. If your system lacks FUSE 2 (`libfuse2` / `libfuse2t64`), prefer the official package repository (`.deb` / `.rpm`) or the portable `.tar.gz` archive.
 
 > [!TIP]
-> **Already have something in your config file?** Don't delete your other tools — just paste the `"atboffice": { ... }` block inside the existing `"mcpServers": { ... }` section (remember a comma `,` between entries). On **Windows**, the console fills in `atboffice.exe` automatically; on **Linux**, it fills in `atboffice`.
-
-> [!IMPORTANT]
-> **macOS executable path:** Clicking **Copy** in the console always fills in the right path automatically. If you ever type it by hand on macOS, always use `/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher` (the app's real `CFBundleExecutable`). Do **not** use `.../Contents/MacOS/ATBOffice` — on case-insensitive APFS, it resolves to the `../Resources/atboffice` data directory symlink and fails with `PermissionError: [Errno 13] Permission denied`.
+> **Already have something in your config file?** Don't delete your other tools — just paste the `"atboffice": { ... }` block inside the existing `"mcpServers": { ... }` section (remember a comma `,` between entries).
 
 ---
 
@@ -127,7 +212,7 @@ Because ATBOffice creates a **brand-new security token every time the MCP server
 - **Convert files in the background:** *"Convert every `.docx` file in `/Users/me/Desktop/reports` to PDF."*
 
 > [!TIP]
-> Whenever you ask the AI to open, convert, or save a file that isn't already open, include the **full folder path** (for example, `/Users/me/Desktop/reports` on macOS or `C:\Users\me\Desktop\reports` on Windows), because your AI app may look in a different default folder than ATBOffice.
+> Whenever you ask the AI to open, convert, or save a file that isn't already open, include the **full folder path** (for example, `/Users/me/Desktop/reports` on macOS, `C:\Users\me\Desktop\reports` on Windows, or `/home/me/Desktop/reports` on Linux), because your AI app may look in a different default folder than ATBOffice.
 
 ---
 
@@ -198,7 +283,7 @@ You are always in control of what happens to your documents:
 - **This computer only:** The server only accepts connections from your own machine (`127.0.0.1`) with a fresh random security token generated every time it starts — other computers on your Wi-Fi cannot connect.
 - **Optional "open documents only" lock:** Tick **Restrict to currently open documents only** if you never want the AI opening, creating, or writing other files on disk.
 - **No accidental overwrites or lost drafts:** The AI cannot close a document with unsaved edits or replace an existing file unless explicitly told to, and password-protected files stay password-protected when saved.
-- **Private local log:** Action logs stay inside `~/.atboffice/logs/mcp-history.jsonl` (readable only by your account, capped at ~15 MB). Passwords and tokens are automatically scrubbed to `"***"`.
+- **Private local log:** Action logs stay inside `~/.atboffice/logs/mcp-history.jsonl` (`%USERPROFILE%\.atboffice\logs\mcp-history.jsonl` on Windows; readable only by your account, capped at ~15 MB). Passwords and tokens are automatically scrubbed to `"***"`.
 - **No ATBOffice cloud:** ATBOffice itself sends zero data to the internet. Keep in mind that text your AI assistant reads is sent to that AI provider under its own privacy policy.
 
 ---
@@ -208,6 +293,8 @@ You are always in control of what happens to your documents:
 | Problem / Message | Simple Fix |
 | :--- | :--- |
 | `PermissionError: [Errno 13] Permission denied` on macOS | Your config points to `.../Contents/MacOS/ATBOffice` instead of the real launcher. Change `command` to `/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher` (or click **Copy** in **Client Setup**). |
+| Windows: JSON parse error or `atboffice.exe` not found | Check that backslashes in JSON are doubled (`\\`) and that you haven't moved the portable folder — clicking **Copy** in the MCP Console again is the easiest fix. |
+| Linux: AppImage stopped connecting after update, or permission / FUSE error | Re-click **Copy** in the MCP Console if the versioned filename changed; ensure `chmod +x` is set; if FUSE 2 is missing, prefer `.deb` / `.rpm` or `.tar.gz`. |
 | AI says it can't see my open window | Make sure you clicked **Start MCP Server** in ATBOffice *before* connecting, then fully restart or reconnect your AI app. |
 | Streamable HTTP stopped working after restarting ATBOffice | The security token refreshes on every start. Click **Copy** again on the **Client Setup** tab and update your AI app — or switch to **Method 1** so you don't have to re-copy. |
 | `The ATBOffice desktop MCP server is no longer reachable` | ATBOffice was closed (or MCP was stopped) mid-chat. For safety, the AI stops instead of editing behind your back. Start MCP again and reconnect your AI app. |
@@ -218,7 +305,7 @@ You are always in control of what happens to your documents:
 | `stale_revision` | You typed in the document at the same time as the AI. Simply ask the AI to re-read the document and try again. |
 | `no_gui` on `show_document` | The AI is running in background-only mode with no window. Launch the ATBOffice desktop app and turn on MCP first. |
 | `The MCP component is not installed` / `McpUnavailableError` | Only happens when running from Python source without the extra installed. Run `python -m pip install -e ".[mcp]"`. |
-| Still stuck? | Run `atboffice --mcp --log-level DEBUG` in a terminal to see detailed error messages. |
+| Still stuck? | Run with `--mcp --log-level DEBUG` in a terminal to see detailed errors: `/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher --mcp --log-level DEBUG` on macOS, `atboffice.exe --mcp --log-level DEBUG` on Windows, or `atboffice --mcp --log-level DEBUG` on Linux / source. |
 
 ---
 
@@ -230,18 +317,55 @@ Everything above is all you need for everyday use. This section lists technical 
 
 To guarantee an AI client never bridges to an open desktop window (for automated batch scripts), pass `--headless`:
 
-```json
-{
-  "mcpServers": {
-    "atboffice-headless": {
-      "command": "/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher",
-      "args": ["--mcp", "--headless"]
-    }
-  }
-}
-```
+=== "macOS"
 
-You can also run the `atboffice-mcp` CLI alias directly and pre-open files on startup:
+    ```json
+    {
+      "mcpServers": {
+        "atboffice-headless": {
+          "command": "/Applications/ATBOffice.app/Contents/MacOS/atboffice_launcher",
+          "args": [
+            "--mcp",
+            "--headless"
+          ]
+        }
+      }
+    }
+    ```
+
+=== "Windows"
+
+    ```json
+    {
+      "mcpServers": {
+        "atboffice-headless": {
+          "command": "C:\\Users\\<YourName>\\AppData\\Local\\ATBOffice\\atboffice.exe",
+          "args": [
+            "--mcp",
+            "--headless"
+          ]
+        }
+      }
+    }
+    ```
+
+=== "Linux"
+
+    ```json
+    {
+      "mcpServers": {
+        "atboffice-headless": {
+          "command": "/usr/bin/atboffice",
+          "args": [
+            "--mcp",
+            "--headless"
+          ]
+        }
+      }
+    }
+    ```
+
+On Linux package installs or Python source checkouts (where commands are on `PATH`), you can also run the `atboffice-mcp` CLI alias directly and pre-open files on startup:
 
 ```bash
 atboffice-mcp report.docx financials.xlsx
@@ -282,6 +406,6 @@ Currently **271 Control-layer commands** are registered across the three editors
 
 ### Under the Hood Security Details
 
-- **Runtime discovery file:** `~/.atboffice/mcp-runtime.json` (`0600` owner-only permissions; deleted automatically when the desktop MCP server stops).
+- **Runtime discovery file:** `~/.atboffice/mcp-runtime.json` (`%USERPROFILE%\.atboffice\mcp-runtime.json` on Windows; `0600` owner-only permissions, deleted automatically when the desktop MCP server stops).
 - **Token verification:** Fresh 32-byte cryptographically random bearer token compared with constant-time `secrets.compare_digest`; unauthenticated requests receive `401 Unauthorized`.
 - **Log redaction:** Keys matching `password`, `passcode`, `token`, `secret`, or `authorization` are scrubbed to `"***"`, and large base64 payloads are summarized by byte size.

@@ -46,7 +46,8 @@ features    = [
   "navigation.top",
   "navigation.footer",
   "search.highlight",
-  "content.code.copy"
+  "content.code.copy",
+  "content.tabs.link"
 ]
 
 [project.extra]

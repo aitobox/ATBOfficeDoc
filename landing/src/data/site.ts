@@ -24,6 +24,8 @@ export const SITE = {
   appStoreUrl: 'https://apps.apple.com/app/atboffice/id6845010074',
   githubUrl: 'https://github.com/aitobox/ATBOffice',
   releasesUrl: 'https://github.com/aitobox/ATBOffice/releases/latest',
+  releasesApiUrl: 'https://api.github.com/repos/aitobox/ATBOffice/releases/latest',
+  releasesDownloadPrefix: 'https://github.com/aitobox/ATBOffice/releases/download/',
   contactEmail: 'aitobox@outlook.com',
   forumUrl: 'https://www.reddit.com/r/AIToBox/',
   copyrightYear: 2026,

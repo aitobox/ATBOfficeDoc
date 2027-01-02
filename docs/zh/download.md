@@ -48,9 +48,35 @@ ATBOffice 的 **Mac App Store** 版本目前正在审核中，很快将在官方
 
 ## 2. Windows
 
-ATBOffice 为 **64 位 Windows（`x64` / `x86_64`，Windows 10 或 Windows 11）** 提供自包含绿色便携压缩包，已内置 Python、Qt 6、中文字体、拼写词典与 [AI 助手（MCP）服务器](mcp.md)，无需额外安装程序或配置运行环境。
+ATBOffice 为 **64 位 Windows（`x64` / `x86_64`，Windows 10 或 Windows 11）** 提供 **一键安装包（`.exe`，推荐）** 与 **便携 ZIP 压缩包（`.zip`）** 两种分发形式。两个版本均已内置 Python、Qt 6、中文字体、拼写词典与 [AI 助手（MCP）服务器](mcp.md)，无需额外安装运行环境。
 
-### 2.1 便携 ZIP 压缩包（`x64`）
+| 安装方式 | 适用场景 | 文件名 |
+| :--- | :--- | :--- |
+| **一键安装包（`.exe`，推荐）** | 普通与新手用户：双击向导完成安装，自动创建快捷方式并支持系统设置卸载 | `ATBOffice-<version>-windows-x64-setup.exe` |
+| **便携 ZIP 压缩包（`.zip`）** | 进阶或免安装需求：解压即用，适合放在 U 盘或自定义目录 | `ATBOffice-<version>-windows-x64.zip` |
+
+### 2.1 一键安装包（`.exe`，推荐）
+
+可从以下任一渠道下载 Windows 一键安装包：
+
+- **GitHub Releases**：[github.com/aitobox/ATBOffice/releases](https://github.com/aitobox/ATBOffice/releases)
+- **下载镜像**：[storage.aitobox.com/@s/atbcenter/ATBOffice](https://storage.aitobox.com/@s/atbcenter/ATBOffice)
+  - **`ATBOffice-<version>-windows-x64-setup.exe`**：适用于 64 位 Windows（`x64`）的一键安装向导
+
+1. 双击下载好的 `ATBOffice-<version>-windows-x64-setup.exe` 启动安装向导。
+2. 按提示一路点击**下一步**即可完成安装（会自动创建开始菜单快捷方式，可选创建桌面快捷方式，日后可通过 Windows **设置 → 应用** 正常卸载）。
+3. 安装完成后，从桌面快捷方式或开始菜单打开 **ATBOffice**。
+
+- **校验哈希与 SmartScreen 提示**：
+  - 安装前可在 PowerShell 中校验安装包哈希，并与同名 `.sha256` 文件或 `checksums.txt` 比对：
+    ```powershell
+    Get-FileHash .\ATBOffice-<version>-windows-x64-setup.exe -Algorithm SHA256
+    ```
+
+  - 若 Windows SmartScreen 首次运行提示“Windows 已保护你的电脑”，在确认上述 SHA-256 哈希一致后，点击**更多信息 → 仍要运行**。
+- **更新**：支持**应用内更新**（在启动中心点击**检查更新**，或通过**帮助 → 检查更新**，自动校验 SHA-256）。
+
+### 2.2 便携 ZIP 压缩包（`x64`）
 
 可从以下任一渠道下载 Windows 便携版：
 
@@ -236,6 +262,7 @@ macOS、Windows 与 Linux 的所有发布包均遵循统一命名规范 **`ATBOf
 | :--- | :--- | :--- | :--- |
 | `ATBOffice-<ver>-macos-arm64.dmg` | macOS 12+ | Apple 芯片（`arm64`） | 已签名并公证的独立 macOS 磁盘映像安装包 |
 | `ATBOffice-<ver>-macos-arm64-mas.pkg` | macOS 12+ | Apple 芯片（`arm64`） | 已签名的 Mac App Store 提交包*（仅供 Apple Transporter 上传至 App Store Connect，请勿终端用户直接安装）* |
+| `ATBOffice-<ver>-windows-x64-setup.exe` | Windows 10/11 | `x64`（`x86_64`） | Windows 一键安装程序（推荐新手使用，支持向导安装与快捷方式） |
 | `ATBOffice-<ver>-windows-x64.zip` | Windows 10/11 | `x64`（`x86_64`） | Windows 便携压缩包（`ATBOffice/atboffice.exe`，免安装） |
 | `ATBOffice-<ver>-linux-x86_64.AppImage` | Linux | `x86_64` | 单文件便携 AppImage（支持应用内更新） |
 | `ATBOffice-<ver>-linux-x86_64.tar.gz` | Linux | `x86_64` | 解压即用的便携二进制压缩包 |
