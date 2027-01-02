@@ -52,7 +52,7 @@ ATBOffice 内置了一个名叫 **MCP**（*Model Context Protocol*）的本地�
 5. 点最左边的 **复制**（`Copy`）按钮。
 6. 看文本框正上方那行小字——它写明了该粘贴到哪个文件里（三大系统具体路径见下方对应页签）。用记事本或任意文本编辑器打开那个文件，粘贴保存即可。
 
-![ATBOffice AI 助手（MCP）控制台：Claude Desktop 的 Stdio 客户端配置界面](images/mcp-console-client-claude.png)
+![ATBOffice AI 助手（MCP）控制台：Claude Desktop 的 Stdio 客户端配置界面](/guide/assets/images/mcp-console-client-claude.png)
 *照着界面从上到下走就行：① 确认左上角蓝点显示 `Listening on...`；② 选好 **Claude Desktop** 和 **Smart mode**；③ 点 **Test Connection** 看到 **`Connected. Tools available: 15`**；④ 点 **Copy** 复制整段配置。（Windows 与 Linux 的控制台界面布局与操作完全一致，点击 **Copy** 会自动填入本机真实路径。）*
 
 按你的操作系统切换下方页签核对路径与配置（切一次，整页的平台页签都会同步切换）：
@@ -178,7 +178,7 @@ ATBOffice 内置了一个名叫 **MCP**（*Model Context Protocol*）的本地�
 3. 点左下角 **复制**（`Copy`），粘贴到你的 AI 软件 HTTP 配置里。
 4. 点 **测试连接**（`Test Connection`），确认显示 **`Connected. Tools available: 15`**。
 
-![ATBOffice AI 助手（MCP）控制台：Streamable HTTP 客户端配置界面](images/mcp-console-client-http.png)
+![ATBOffice AI 助手（MCP）控制台：Streamable HTTP 客户端配置界面](/guide/assets/images/mcp-console-client-http.png)
 *切到 **Streamable HTTP** 后，控制台会自动生成本机地址（`http://127.0.0.1:7345/mcp`）和本次启动的临时安全令牌。留意文本框上方的提示：**每次重启 MCP 服务器都会换新令牌，届时需要重新复制粘贴**。*
 
 生成的配置长这样（供核对参考）：
@@ -248,7 +248,7 @@ ATBOffice 内置了一个名叫 **MCP**（*Model Context Protocol*）的本地�
 
    改完后，AI 还会自动导出预览逐页检查——比如这次它就自己发现了“分隔线压到文字”“两张配图挡住了小标题”“圆圈里的标题换行不好看”等小瑕疵，全部自动修好再保存，不用你手忙脚乱一页页返工。
 
-![ATBOffice Lectern 实拍对比：左侧为 AI 自动生成的《欢度国庆节主题介绍.pptx》，右侧为原封不动的《传统节日中秋节民俗介绍PPT模板.pptx》](images/mcp-case-ppt-theme-swap.jpg)
+![ATBOffice Lectern 实拍对比：左侧为 AI 自动生成的《欢度国庆节主题介绍.pptx》，右侧为原封不动的《传统节日中秋节民俗介绍PPT模板.pptx》](/guide/assets/images/mcp-case-ppt-theme-swap.jpg)
 *实拍效果对比：左侧是 AI 在新窗口里自动生成并保存的《欢度国庆节主题介绍.pptx》，右侧是原封未动的《传统节日中秋节民俗介绍PPT模板.pptx》。两份文件同时开在屏幕上，哪里想微调，直接按 `Ctrl+Z` / `Cmd+Z` 或再跟 AI 说一句就行。*
 
 > [!TIP]

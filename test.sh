@@ -43,7 +43,7 @@ ${BOLD}Options:${NC}
   -h, --help              Show this help message and exit
 
 ${BOLD}Examples:${NC}
-  ./test.sh               # Compile bilingual docs and start local preview server
+  ./test.sh               # Compile 11-language docs and start local preview server
   ./test.sh -b            # Only compile static files to site/
   ./test.sh -l            # Check Markdown list blank spacing
   ./test.sh --fix-lists   # Auto-fix Markdown list blank spacing
@@ -128,7 +128,13 @@ fi
 rm -rf site
 mkdir -p site
 
-# 1. Build Astro bilingual landing page (if landing/ subproject exists)
+# 0. Verify generated i18n configs & root redirect HTMLs match data/locales.json
+if [ -f "scripts/sync_i18n_configs.py" ]; then
+    echo -e "${BLUE}==>${NC} ${BOLD}Checking i18n config synchronization...${NC}"
+    python3 scripts/sync_i18n_configs.py --check
+fi
+
+# 1. Build Astro 11-language landing page (if landing/ subproject exists)
 if [ -d "landing" ]; then
     if ! command -v npm &> /dev/null; then
         echo -e "${RED}Error:${NC} 'npm' command not found. Node.js 22+ is required to build landing/."
@@ -147,16 +153,23 @@ if [ -d "landing" ]; then
     cp -R landing/dist/. site/
 fi
 
-# 2. Multi-config Zensical documentation build -> site/guide/<lang>/
+# 2. Copy shared static assets once -> site/guide/assets/
+if [ -d "docs/_shared" ]; then
+    echo -e "${BLUE}==>${NC} ${BOLD}Copying shared handbook assets to site/guide/assets/...${NC}"
+    mkdir -p site/guide/assets
+    cp -R docs/_shared/. site/guide/assets/
+fi
+
+# 3. Multi-config Zensical documentation build -> site/guide/<lang>/
 CONFIG_FILES=()
-for f in zensical*.toml; do
+for f in zensical.*.toml; do
     if [ -f "$f" ]; then
         CONFIG_FILES+=("$f")
     fi
 done
 
 if [ ${#CONFIG_FILES[@]} -eq 0 ]; then
-    echo -e "${RED}Error:${NC} No zensical*.toml found in current directory."
+    echo -e "${RED}Error:${NC} No zensical.*.toml found in current directory."
     exit 1
 fi
 

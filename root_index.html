@@ -6,13 +6,25 @@
   <script>
     (function () {
       var STORAGE_KEY = 'preferred_language';
-      var SUPPORTED = ['en', 'zh'];
+      var SUPPORTED = ['en', 'zh', 'zh-hant', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'ru'];
+      var NON_ZH_PREFIXES = ['en', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'ru'];
 
       function normalizeCode(code) {
         if (!code || typeof code !== 'string') return null;
         var norm = code.toLowerCase().trim().replace(/_/g, '-');
+        if (
+          norm === 'zh-hant' || norm.indexOf('zh-hant-') === 0 ||
+          norm === 'zh-tw' || norm.indexOf('zh-tw-') === 0 ||
+          norm === 'zh-hk' || norm.indexOf('zh-hk-') === 0 ||
+          norm === 'zh-mo' || norm.indexOf('zh-mo-') === 0
+        ) {
+          return 'zh-hant';
+        }
         if (norm === 'zh' || norm.indexOf('zh-') === 0) return 'zh';
-        if (norm === 'en' || norm.indexOf('en-') === 0) return 'en';
+        for (var i = 0; i < NON_ZH_PREFIXES.length; i++) {
+          var p = NON_ZH_PREFIXES[i];
+          if (norm === p || norm.indexOf(p + '-') === 0) return p;
+        }
         return null;
       }
 
@@ -78,6 +90,15 @@
   <ul>
     <li><a href="/en/">English</a></li>
     <li><a href="/zh/">简体中文</a></li>
+    <li><a href="/zh-hant/">繁體中文</a></li>
+    <li><a href="/de/">Deutsch</a></li>
+    <li><a href="/es/">Español</a></li>
+    <li><a href="/fr/">Français</a></li>
+    <li><a href="/it/">Italiano</a></li>
+    <li><a href="/ja/">日本語</a></li>
+    <li><a href="/ko/">한국어</a></li>
+    <li><a href="/pt/">Português</a></li>
+    <li><a href="/ru/">Русский</a></li>
   </ul>
 </body>
 </html>

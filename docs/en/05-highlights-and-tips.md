@@ -8,12 +8,12 @@ ATBOffice isn't just a replacement for bloated office suites — it packs though
 
 Most office apps lock you into a single look. ATBOffice lets you **freely combine any of 6 color palettes with any of 3 UI layouts** — with **Live theme preview** updating every open window immediately.
 
-![Side-by-side comparison of Apple Modern HIG Ribbon and Classic Luna 2003 themes on the same Quire document](images/showcase-dual-era-ui.jpg)
+![Side-by-side comparison of Apple Modern HIG Ribbon and Classic Luna 2003 themes on the same Quire document](/guide/assets/images/showcase-dual-era-ui.jpg)
 *Apple Modern HIG + Ribbon (left) meets Classic Luna 2003 (right) with crisp `@2x` HiDPI icons on the exact same document.*
 
 Open **Theme** in the Start Center (or **Tools → Theme...** in any editor):
 
-![ATBOffice Appearance Theme Chooser with 6 color palettes and 3 layouts](images/theme-chooser.png)
+![ATBOffice Appearance Theme Chooser with 6 color palettes and 3 layouts](/guide/assets/images/theme-chooser.png)
 *Pick a Color Palette on top and a UI Style and Layout on the bottom — mix and match freely.*
 
 - **6 Color Palettes**:
@@ -30,12 +30,12 @@ Open **Theme** in the Start Center (or **Tools → Theme...** in any editor):
 
 Want pure Office 2003 nostalgia? Choose **Luna 2003 Blue + Classic Office 2003**:
 
-![Quire in classic Luna 2003 Blue style](images/classic-luna-2003.png)
+![Quire in classic Luna 2003 Blue style](/guide/assets/images/classic-luna-2003.png)
 *Quire in Luna 2003 Blue + Classic Office 2003 layout — instant muscle-memory familiarity.*
 
 Prefer a calm, modern Ribbon? Choose **Warm Paper + Ribbon**:
 
-![Quire in Warm Paper palette with Ribbon layout](images/quire-ribbon.png)
+![Quire in Warm Paper palette with Ribbon layout](/guide/assets/images/quire-ribbon.png)
 *Same document, completely transformed in two clicks with Warm Paper + Ribbon.*
 
 ---
@@ -56,7 +56,7 @@ Working across languages or sharing a computer with family or teammates? Go to *
 
 Click **Apply** or **OK**, and **every open window redraws in the new language right away** — no closing files, no restarting the app.
 
-![ATBOffice Options dialog open to the Language tab](images/options-and-language.png)
+![ATBOffice Options dialog open to the Language tab](/guide/assets/images/options-and-language.png)
 *Tools → Options lets you switch display language live, adjust UI zoom, set default fonts, and configure AutoRecover.*
 
 ---

@@ -2,7 +2,7 @@
 
 **Lectern** is ATBOffice's presentation app — clean, fast, and focused on helping you build clear slides and present them smoothly without wrestling a bloated toolbar.
 
-![Lectern presentations open with the Team Meeting template in Normal view](images/lectern-overview.png)
+![Lectern presentations open with the Team Meeting template in Normal view](/guide/assets/images/lectern-overview.png)
 *Lectern's Normal view puts your slide thumbnails on the left, live slide canvas in the center, and speaker notes right below.*
 
 ---
@@ -24,7 +24,7 @@ Switch views anytime using the **View** menu or the four compact icons at the bo
 - **Shapes, Tables & Charts**: Use the bottom Drawing toolbar to add shapes, arrows, text boxes, WordArt, images, and **SmartArt** diagrams, or insert clean data tables and charts.
 - **Consistent Layouts**: Pick title, two-column, or comparison slide layouts so headings and bullet points line up cleanly across slides.
 
-![Lectern and DrawingML showcase highlighting Slide Masters, SmartArt, animations, Presenter View, and EMF/WMF graphics](images/showcase-lectern-parity.jpg)
+![Lectern and DrawingML showcase highlighting Slide Masters, SmartArt, animations, Presenter View, and EMF/WMF graphics](/guide/assets/images/showcase-lectern-parity.jpg)
 *Slide Masters, SmartArt, custom animations, Presenter View, and crisp DrawingML and EMF/WMF rendering give every deck studio-grade polish.*
 
 ---
@@ -42,7 +42,7 @@ Switch views anytime using the **View** menu or the four compact icons at the bo
 - **Native `.pptx` round-tripping**: Open PowerPoint presentations sent by teammates, edit slides, and save back to `.pptx` without losing unedited package parts.
 - **One-click PDF Handouts**: Click **Export PDF** on the toolbar (or **File → Export as PDF**) to share a portable, font-safe deck before or after your talk.
 
-![Lectern slide engine console showcasing DrawingML and EMF fidelity, Dual Themes, and 9 live UI locales](images/showcase-engine-locales.jpg)
+![Lectern slide engine console showcasing DrawingML and EMF fidelity, Dual Themes, and 9 live UI locales](/guide/assets/images/showcase-engine-locales.jpg)
 *Built on DrawingML preset geometries, EMF/WMF fidelity, and in-place `lxml` XML round-tripping — complete with dual themes and 9 live interface locales.*
 
 ---

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Sync ATBOffice GitHub Releases into data/releases.json and render bilingual docs.
+"""Sync ATBOffice GitHub Releases into data/releases.json and render 11-language docs.
 
 Uses only the Python 3.12 standard library.
 
 Usage:
   python3 scripts/sync_releases.py fetch
   python3 scripts/sync_releases.py render
+  python3 scripts/sync_releases.py check
 """
 
 from __future__ import annotations
@@ -24,9 +25,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+LOCALES_FILE = ROOT_DIR / "data" / "locales.json"
 DATA_FILE = ROOT_DIR / "data" / "releases.json"
-EN_OUTPUT = ROOT_DIR / "docs" / "en" / "releases.md"
-ZH_OUTPUT = ROOT_DIR / "docs" / "zh" / "releases.md"
 
 REPO_SLUG = "aitobox/ATBOffice"
 RELEASES_API_URL = f"https://api.github.com/repos/{REPO_SLUG}/releases?per_page=100"
@@ -62,35 +62,6 @@ CATEGORY_KEY_MAP = {
     "其他": "other",
 }
 
-EN_STAT_LABELS = {
-    "added": lambda n: f"{n} added",
-    "changed": lambda n: f"{n} changed",
-    "performance": lambda n: f"{n} performance",
-    "fixed": lambda n: f"{n} fixed",
-    "documentation": lambda n: f"{n} docs",
-    "maintenance": lambda n: f"{n} maintenance",
-    "other": lambda n: f"{n} updates",
-}
-
-ZH_STAT_LABELS = {
-    "added": lambda n: f"新增 {n} 项",
-    "changed": lambda n: f"变更 {n} 项",
-    "performance": lambda n: f"性能 {n} 项",
-    "fixed": lambda n: f"修复 {n} 项",
-    "documentation": lambda n: f"文档 {n} 项",
-    "maintenance": lambda n: f"维护 {n} 项",
-    "other": lambda n: f"更新 {n} 项",
-}
-
-# Pattern matching parenthetical internal issue / epic / commit noise, e.g.:
-#   (Epic #1345)
-#   (Epic #1064, #1065)
-#   (#1350)
-#   (fixes #471, #472, #473, #474)
-#   (Epic #554 / #627; `16e9db2`)
-#   (`095ae697`, `7e732f1c`)
-#   (#1344; `de219d5a`)
-#   (#493 / #494; `c125b77`)
 _ISSUE_TOKEN = r"(?:(?:epics?|fixes|fix|closes|close|refs?|pr)\s+)?[–—-]?#\d+(?:\s*[–—-]\s*#\d+)?"
 _HASH_TOKEN = r"`[0-9a-f]{7,40}`"
 _NOISE_ATOM = rf"(?:{_ISSUE_TOKEN}|{_HASH_TOKEN})"
@@ -99,13 +70,10 @@ _NOISE_PAREN_RE = re.compile(
     re.IGNORECASE,
 )
 _INLINE_PAREN_HASH_RE = re.compile(r"\s*;\s*`[0-9a-f]{7,40}`(?:\s*,\s*`[0-9a-f]{7,40}`)*", re.IGNORECASE)
-
-# Inline trailing commit hashes like `095ae697`, `7e732f1c` or bare `(#1234)` already covered above.
 _TRAILING_PR_BY_RE = re.compile(
     r"\s+by\s+@[\w-]+\s+in\s+https://github\.com/[\w.-]+/[\w.-]+/pull/\d+\s*$",
     re.IGNORECASE,
 )
-
 _LEADING_AGENT_RE = re.compile(r"^\[Agent\]\s*", re.IGNORECASE)
 _LEADING_EPIC_COLON_RE = re.compile(r"^(?:feat\s*\(\s*epics?\s*#\d+\s*\)|epics?\s*#\d+)\s*:\s*", re.IGNORECASE)
 _INLINE_EPIC_RE = re.compile(r"\bEpics?\s*#\d+(?:\s*[,;/–—-]\s*#?\d+)*\b", re.IGNORECASE)
@@ -114,6 +82,13 @@ _INLINE_ISSUE_NUM_RE = re.compile(r"\s*\(\s*[–—-]?#\d+(?:\s*[,;/–—-]\s*#
 _COMPARE_URL_RE = re.compile(r"https://github\.com/aitobox/ATBOffice/(?:compare|commits)/[^\s)>\]]+")
 _FULL_CHANGELOG_LINE_RE = re.compile(r"^\*\*Full Changelog\*\*\s*:.*$", re.IGNORECASE)
 _CHANGELOG_VERSION_HEADING_RE = re.compile(r"^##\s+\[?v?\d+\.\d+\.\d+[^]]*\]?\s*(?:[-–—]\s*\d{4}-\d{2}-\d{2})?\s*$")
+
+
+def load_locales(path: Path = LOCALES_FILE) -> list[dict[str, Any]]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, list) or not data:
+        raise ValueError(f"Expected non-empty locale list in {path}")
+    return data
 
 
 def parse_semver_key(tag: str, published_at: str = "") -> tuple[int, int, int, str]:
@@ -135,7 +110,6 @@ def _clean_bullet_line(line: str) -> str:
     m = re.match(r"^(\s*)([-*])\s+(.*)$", line)
     if m:
         indent, _, content = m.groups()
-        # Normalize tab/deep indentation to multiples of 2 spaces
         norm_indent = "  " if len(indent) >= 2 else ""
         content = _clean_inline_noise(content)
         if not content:
@@ -150,20 +124,14 @@ def _clean_inline_noise(text: str) -> str:
     if not text:
         return ""
 
-    # Strip leading [Agent]
     text = _LEADING_AGENT_RE.sub("", text)
-    # Strip trailing "by @user in https://.../pull/NNN"
     text = _TRAILING_PR_BY_RE.sub("", text)
-    # Strip leading "Epic #1234:" or "feat(epic #542):"
     text = _LEADING_EPIC_COLON_RE.sub("", text)
-    # Strip leading redundant "[Module] " tag only if followed by another bracket or text with colon
-    # e.g. "[Quire] Something" -> "**Quire**: Something"
     mod_match = re.match(r"^\[(Quire|Ledger|Lectern|Shell|UI|Core)\]\s+(.*)$", text)
     if mod_match:
         mod_name, rest = mod_match.groups()
         text = f"**{mod_name}**: {rest}"
 
-    # Remove parenthetical issue / epic / commit noise repeatedly for nested/adjacent groups
     prev = None
     while prev != text:
         prev = text
@@ -172,18 +140,13 @@ def _clean_inline_noise(text: str) -> str:
         text = _INLINE_ISSUE_NUM_RE.sub("", text)
         text = _INLINE_PAREN_HASH_RE.sub("", text)
 
-    # Remove any leftover bare "Epic #1234" references
     text = _INLINE_EPIC_RE.sub("", text)
-    # Clean leftover empty or punctuation-only parentheses like "()" or "(; )" or "(, )"
     text = re.sub(r"\s*\(\s*[,;/\s]*\)", "", text)
-    # Clean leftover double spaces and stray space before punctuation
     text = re.sub(r"\s{2,}", " ", text)
     text = re.sub(r"\s+([,.;:!?])", r"\1", text)
-    # Clean trailing semicolons or empty punctuation inside parens "(text; )"
     text = re.sub(r";\s*\)", ")", text)
     text = re.sub(r",\s*\)", ")", text)
     text = re.sub(r"\(\s*[;,/]\s*", "(", text)
-    # Clean dangling trailing separators left after removing refs
     text = re.sub(r"\s*[-–—:,;]\s*$", "", text).strip()
     return text
 
@@ -192,7 +155,6 @@ def clean_release_body(raw_body: str, tag: str, html_url: str) -> str:
     """Clean a raw GitHub release Markdown body for end-user handbook display."""
     text = (raw_body or "").replace("\r\n", "\n").replace("\r", "\n").strip()
 
-    # Extract compare URL before stripping Full Changelog lines
     compare_url = ""
     for line in text.splitlines():
         if _FULL_CHANGELOG_LINE_RE.match(line.strip()):
@@ -203,7 +165,6 @@ def clean_release_body(raw_body: str, tag: str, html_url: str) -> str:
 
     lines = text.splitlines()
 
-    # Drop Keep-a-Changelog boilerplate header up to and including "## [x.y.z] - YYYY-MM-DD"
     if lines and lines[0].strip().lower() == "# changelog":
         cut_idx = 0
         for idx, line in enumerate(lines):
@@ -249,7 +210,6 @@ def clean_release_body(raw_body: str, tag: str, html_url: str) -> str:
         if cleaned:
             cleaned_lines.append(cleaned)
 
-    # Collapse excessive blank lines
     normalized: list[str] = []
     for line in cleaned_lines:
         if line == "" and (not normalized or normalized[-1] == ""):
@@ -260,7 +220,6 @@ def clean_release_body(raw_body: str, tag: str, html_url: str) -> str:
 
     result = "\n".join(normalized).strip()
 
-    # Handle compare-only releases (e.g. v0.3.0 - v0.6.0)
     if not result:
         link_url = compare_url or html_url or RELEASES_HTML_URL
         if compare_url:
@@ -299,22 +258,33 @@ def compute_release_stats(body_en: str, kind: str = "") -> dict[str, Any]:
     return {"kind": "standard", "counts": ordered_counts, "total": total}
 
 
-def format_stats_summary(stats: dict[str, Any], lang: str) -> str:
+def format_stats_summary(stats: dict[str, Any], ui: dict[str, Any]) -> str:
     """Format a concise summary string for details block headers."""
     kind = stats.get("kind", "standard")
     if kind == "maintenance":
-        return "维护与渐进改进" if lang == "zh" else "Maintenance & incremental improvements"
+        return str(ui["maintenance_summary"])
     if kind == "initial":
-        return "首个公开发布版本" if lang == "zh" else "Initial public release"
+        return str(ui["initial_summary"])
 
     counts = stats.get("counts") or {}
-    labels = ZH_STAT_LABELS if lang == "zh" else EN_STAT_LABELS
+    templates = ui["stat_labels"]
     parts: list[str] = []
     for key in CATEGORY_ORDER:
         n = int(counts.get(key, 0))
         if n > 0:
-            parts.append(labels[key](n))
+            parts.append(str(templates[key]).format(n=n))
     return " · ".join(parts)
+
+
+def _get_existing_body(entry: dict[str, Any], lang: str) -> str:
+    bodies = entry.get("bodies")
+    if isinstance(bodies, dict):
+        return str(bodies.get(lang) or "").strip()
+    if lang == "en":
+        return str(entry.get("body_en") or "").strip()
+    if lang == "zh":
+        return str(entry.get("body_zh") or "").strip()
+    return ""
 
 
 def fetch_github_releases() -> list[dict[str, Any]]:
@@ -347,7 +317,6 @@ def fetch_github_releases() -> list[dict[str, Any]]:
         with urllib.request.urlopen(req, timeout=30) as resp:
             raw_text = resp.read().decode("utf-8")
 
-    # gh --paginate can concatenate multiple JSON arrays if >1 page exists
     decoder = json.JSONDecoder()
     idx = 0
     releases: list[dict[str, Any]] = []
@@ -374,6 +343,8 @@ def load_existing_data(path: Path = DATA_FILE) -> dict[str, dict[str, Any]]:
 
 
 def cmd_fetch() -> int:
+    locales = load_locales()
+    locale_codes = [loc["code"] for loc in locales]
     existing = load_existing_data(DATA_FILE)
     raw_releases = fetch_github_releases()
 
@@ -396,27 +367,28 @@ def cmd_fetch() -> int:
         prev = existing.get(tag)
         if prev is None:
             added_tags.append(tag)
-            body_en = clean_release_body(raw_body, tag, html_url)
-            body_zh = ""
             manual_en = False
             kind = ""
+            bodies = {code: "" for code in locale_codes}
+            bodies["en"] = clean_release_body(raw_body, tag, html_url)
         else:
             manual_en = bool(prev.get("manual_en", False))
             kind = str(prev.get("kind") or "")
-            if manual_en and prev.get("body_en"):
-                body_en = str(prev["body_en"]).strip()
-            else:
-                body_en = clean_release_body(raw_body, tag, html_url)
-            body_zh = str(prev.get("body_zh") or "").strip()
+            bodies = {}
+            for code in locale_codes:
+                if code == "en":
+                    prev_en = _get_existing_body(prev, "en")
+                    bodies["en"] = prev_en if (manual_en and prev_en) else clean_release_body(raw_body, tag, html_url)
+                else:
+                    bodies[code] = _get_existing_body(prev, code)
 
-        stats = compute_release_stats(body_en, kind=kind)
+        stats = compute_release_stats(bodies["en"], kind=kind)
         record: dict[str, Any] = {
             "tag": tag,
             "name": name,
             "published_at": published_date,
             "html_url": html_url,
-            "body_en": body_en,
-            "body_zh": body_zh,
+            "bodies": bodies,
             "stats": stats,
         }
         if manual_en:
@@ -431,23 +403,18 @@ def cmd_fetch() -> int:
     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
     DATA_FILE.write_text(json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    untranslated = [r["tag"] for r in merged if not str(r.get("body_zh") or "").strip()]
     print(f"Synced {len(merged)} releases to {DATA_FILE.relative_to(ROOT_DIR)}.")
     print(f"Newly added ({len(added_tags)}): {', '.join(added_tags) if added_tags else 'none'}")
-    print(
-        f"Missing body_zh ({len(untranslated)}): "
-        f"{', '.join(untranslated) if untranslated else 'none'}"
-    )
+    for code in locale_codes:
+        if code == "en":
+            continue
+        missing = [r["tag"] for r in merged if not str(r["bodies"].get(code) or "").strip()]
+        print(f"Missing {code} ({len(missing)}): {', '.join(missing) if missing else 'none'}")
     return 0
 
 
 def _body_to_details_markdown(body: str) -> str:
-    """Format a release body inside a pymdownx.details block (4-space indent).
-
-    Converts `### Category` headings into bold category paragraphs so they do not
-    clutter the right-hand TOC, and guarantees a blank line before every list
-    block to satisfy scripts/format_markdown_lists.py (MD032).
-    """
+    """Format a release body inside a pymdownx.details block (4-space indent)."""
     lines = (body or "").replace("\r\n", "\n").splitlines()
     out: list[str] = []
     prev_was_list = False
@@ -507,58 +474,28 @@ def _count_recent_30d(releases: list[dict[str, Any]]) -> int:
     return count
 
 
-def _render_locale(releases: list[dict[str, Any]], lang: str) -> str:
-    is_zh = lang == "zh"
+def _render_locale(releases: list[dict[str, Any]], locale_cfg: dict[str, Any]) -> str:
+    lang = locale_cfg["code"]
+    ui = locale_cfg["releases_ui"]
     total = len(releases)
     latest = releases[0] if releases else {}
     latest_tag = latest.get("tag", "")
     latest_date = latest.get("published_at", "")
     recent_30d = _count_recent_30d(releases)
 
-    if is_zh:
-        title = "# 版本更新记录"
-        intro = (
-            "ATBOffice 保持高频、透明的持续迭代节奏——持续打磨 **Quire**、**Ledger** 与 **Lectern** "
-            "的文档兼容性、界面细节与跨平台稳定性。以下按发布时间倒序收录全部正式版本，点击任意历史版本即可展开查看详情。"
-        )
-        m_total_label = "已发布版本"
-        m_latest_label = "最新版本"
-        m_recent_label = "近 30 天发版"
-        m_recent_value = f"{recent_30d} 次"
-        cta_label = "GitHub Releases ↗"
-        h_latest = "## 最新版本"
-        h_history = "## 历史版本"
-        latest_badge = "最新"
-        github_link_text = "在 GitHub 查看此版本 ↗"
-        fallback_note = "*本版本中文翻译即将补充，以下暂展示 GitHub 英文原文。*"
-        footer_note = (
-            "---\n\n"
-            f"想要第一时间获取安装包或查看完整提交记录？请前往 [GitHub Releases]({RELEASES_HTML_URL})，"
-            "或在手册的[下载与安装](download.md)章节了解各平台更新方式。"
-        )
-    else:
-        title = "# Release Notes"
-        intro = (
-            "ATBOffice evolves continuously through frequent, focused releases across **Quire**, "
-            "**Ledger**, and **Lectern** — refining Office file fidelity, editor polish, and "
-            "cross-platform stability. Every published version is listed newest-first below; click "
-            "any historical release to expand its notes."
-        )
-        m_total_label = "Published Releases"
-        m_latest_label = "Latest Version"
-        m_recent_label = "Past 30 Days"
-        m_recent_value = f"{recent_30d} releases"
-        cta_label = "GitHub Releases ↗"
-        h_latest = "## Latest Release"
-        h_history = "## Release History"
-        latest_badge = "Latest"
-        github_link_text = "View this release on GitHub ↗"
-        fallback_note = ""
-        footer_note = (
-            "---\n\n"
-            f"Looking for installers or full commit history? Visit [GitHub Releases]({RELEASES_HTML_URL}), "
-            "or see [Download & Install](download.md) for platform-specific update instructions."
-        )
+    title = f"# {ui['title']}"
+    intro = str(ui["intro"])
+    m_total_label = str(ui["metric_total"])
+    m_latest_label = str(ui["metric_latest"])
+    m_recent_label = str(ui["metric_recent"])
+    m_recent_value = str(ui["recent_value_template"]).format(n=recent_30d)
+    cta_label = str(ui["cta_label"])
+    h_latest = f"## {ui['heading_latest']}"
+    h_history = f"## {ui['heading_history']}"
+    latest_badge = str(ui["latest_badge"])
+    github_link_text = str(ui["github_link_text"])
+    fallback_note = str(ui.get("fallback_note") or "")
+    footer_note = "---\n\n" + str(ui["footer_note"]).format(releases_url=RELEASES_HTML_URL)
 
     summary_html = f"""<div id="atb-releases-summary" class="atb-releases-summary" data-releases-api="{RELEASES_LIVE_API_URL}" data-releases-prefix="{RELEASES_PREFIX}" data-latest-static-tag="{latest_tag}" data-static-count="{total}" data-lang="{lang}">
   <div class="atb-releases-metrics">
@@ -587,10 +524,10 @@ def _render_locale(releases: list[dict[str, Any]], lang: str) -> str:
         date = str(rel.get("published_at") or "")
         url = str(rel.get("html_url") or f"{RELEASES_PREFIX}tag/{tag}")
         kind = str(rel.get("kind") or "")
-        body_en = str(rel.get("body_en") or "").strip()
-        body_zh = str(rel.get("body_zh") or "").strip()
+        body_en = _get_existing_body(rel, "en")
+        body_loc = _get_existing_body(rel, lang)
         stats = rel.get("stats") or compute_release_stats(body_en, kind=kind)
-        stats_summary = format_stats_summary(stats, lang)
+        stats_summary = format_stats_summary(stats, ui)
 
         header_bits = [tag]
         if date:
@@ -616,14 +553,14 @@ def _render_locale(releases: list[dict[str, Any]], lang: str) -> str:
         parts.append("")
         parts.append(f"    [{github_link_text}]({url})")
 
-        if is_zh:
-            if body_zh:
-                rendered_body = _body_to_details_markdown(body_zh)
-            else:
+        if lang == "en":
+            rendered_body = _body_to_details_markdown(body_en)
+        elif body_loc:
+            rendered_body = _body_to_details_markdown(body_loc)
+        else:
+            if fallback_note:
                 parts.append("")
                 parts.append(f"    {fallback_note}")
-                rendered_body = _body_to_details_markdown(body_en)
-        else:
             rendered_body = _body_to_details_markdown(body_en)
 
         if rendered_body:
@@ -637,38 +574,102 @@ def _render_locale(releases: list[dict[str, Any]], lang: str) -> str:
     return "\n".join(parts)
 
 
-def cmd_render() -> int:
+def cmd_render(target_langs: list[str] | None = None) -> int:
     if not DATA_FILE.is_file():
         print(f"[ERROR] Missing {DATA_FILE}. Run 'fetch' first.", file=sys.stderr)
         return 1
 
+    locales = load_locales()
+    if target_langs:
+        requested = set(target_langs)
+        locales = [loc for loc in locales if loc["code"] in requested]
+        if not locales:
+            print(f"[ERROR] No matching locales found for: {target_langs}", file=sys.stderr)
+            return 1
+
     releases = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     releases.sort(key=lambda r: parse_semver_key(r["tag"], r.get("published_at", "")), reverse=True)
 
-    EN_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    ZH_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    written: list[str] = []
+    for loc in locales:
+        code = loc["code"]
+        out_path = ROOT_DIR / "docs" / code / "releases.md"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(_render_locale(releases, loc), encoding="utf-8")
+        written.append(code)
 
-    en_md = _render_locale(releases, "en")
-    zh_md = _render_locale(releases, "zh")
+    print(f"Rendered releases.md for {len(written)} locales ({', '.join(written)}) — {len(releases)} releases each.")
+    return 0
 
-    EN_OUTPUT.write_text(en_md, encoding="utf-8")
-    ZH_OUTPUT.write_text(zh_md, encoding="utf-8")
 
-    print(f"Rendered {EN_OUTPUT.relative_to(ROOT_DIR)} and {ZH_OUTPUT.relative_to(ROOT_DIR)} ({len(releases)} releases).")
+def cmd_check() -> int:
+    if not DATA_FILE.is_file():
+        print(f"[ERROR] Missing {DATA_FILE}.", file=sys.stderr)
+        return 1
+
+    locales = load_locales()
+    locale_codes = [loc["code"] for loc in locales]
+    releases = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+
+    missing_pairs: list[tuple[str, str]] = []
+    forbidden_hits: list[tuple[str, str, str]] = []
+    forbidden_patterns = [
+        ("Epic #", re.compile(r"Epic\s*#\d+", re.IGNORECASE)),
+        ("ATBCmder", re.compile(r"ATBCmder")),
+        ("ATBPlayer", re.compile(r"ATBPlayer")),
+    ]
+
+    for rel in releases:
+        tag = str(rel.get("tag") or "?")
+        bodies = rel.get("bodies")
+        if not isinstance(bodies, dict):
+            missing_pairs.append((tag, "<missing bodies dict>"))
+            continue
+        for code in locale_codes:
+            text = str(bodies.get(code) or "").strip()
+            if not text:
+                missing_pairs.append((tag, code))
+                continue
+            for label, pat in forbidden_patterns:
+                if pat.search(text):
+                    forbidden_hits.append((tag, code, label))
+
+    if missing_pairs or forbidden_hits:
+        print("[FAIL] releases.json check failed:", file=sys.stderr)
+        if missing_pairs:
+            print(f"  Missing translations ({len(missing_pairs)}):", file=sys.stderr)
+            for tag, code in missing_pairs[:40]:
+                print(f"    - {tag} [{code}]", file=sys.stderr)
+            if len(missing_pairs) > 40:
+                print(f"    ... and {len(missing_pairs) - 40} more", file=sys.stderr)
+        if forbidden_hits:
+            print(f"  Forbidden tokens ({len(forbidden_hits)}):", file=sys.stderr)
+            for tag, code, label in forbidden_hits:
+                print(f"    - {tag} [{code}]: {label}", file=sys.stderr)
+        return 1
+
+    print(
+        f"[PASS] All {len(releases)} releases × {len(locale_codes)} locales "
+        f"({len(releases) * len(locale_codes)} bodies) are complete and clean."
+    )
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Sync and render ATBOffice bilingual release notes.")
+    parser = argparse.ArgumentParser(description="Sync and render ATBOffice 11-language release notes.")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("fetch", help="Fetch GitHub Releases into data/releases.json")
-    sub.add_parser("render", help="Render docs/en/releases.md and docs/zh/releases.md")
+    render_p = sub.add_parser("render", help="Render docs/<lang>/releases.md for all locales")
+    render_p.add_argument("--langs", nargs="*", help="Optional subset of locale codes to render")
+    sub.add_parser("check", help="Verify all releases have complete, clean bodies for all locales")
     args = parser.parse_args(argv)
 
     if args.command == "fetch":
         return cmd_fetch()
     if args.command == "render":
-        return cmd_render()
+        return cmd_render(args.langs)
+    if args.command == "check":
+        return cmd_check()
     return 1
 
 

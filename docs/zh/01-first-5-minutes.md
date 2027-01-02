@@ -13,7 +13,7 @@
 - **主区域（最近文档 `Recent Documents`）**：以首页缩略图列出最近处理过的文件，一眼认出你要接着写的那一份。
 - **断电自动救回**：哪怕写作时电脑突然断电或重启，下次打开启动中心，顶部也会第一时间把 **自动恢复（AutoRecover）** 留下的草稿递到你面前。
 
-![ATBOffice 启动中心最近文档视图](images/start-center-recent.png)
+![ATBOffice 启动中心最近文档视图](/guide/assets/images/start-center-recent.png)
 *启动中心把最近文档、新建入口和外观设置集中放在一起，打开就能开工。*
 
 ---
@@ -28,7 +28,7 @@
 
 看中哪张卡片直接点开，版式都已经帮你排妥当，往里填文字和数字就行。
 
-![ATBOffice 模板库展示内置模板](images/start-center-templates.png)
+![ATBOffice 模板库展示内置模板](/guide/assets/images/start-center-templates.png)
 *去模板库挑一套现成的版式，比从零调格式快得多。*
 
 ---
@@ -51,7 +51,7 @@
 2. 敲一个大白话关键词，比如 `table` / `表格`、`pdf`、`theme` / `主题` 或 `sort` / `排序`。
 3. 点选匹配结果 —— 或者直接敲 `Enter` —— 命令立刻执行。
 
-![Quire 窗口顶部展示保存撤销快捷按钮、Ribbon 功能区与右上角命令搜索框](images/showcase-quire-command-bar.jpg)
+![Quire 窗口顶部展示保存撤销快捷按钮、Ribbon 功能区与右上角命令搜索框](/guide/assets/images/showcase-quire-command-bar.jpg)
 *Apple 现代 HIG + Ribbon 布局下的 Quire：左上角随手保存与撤销，右上角随时用 `Alt+Q` 搜索任意命令。*
 
 > [!TIP]
@@ -66,7 +66,7 @@
 - **导出 PDF 稳稳发出去**：在 **Quire** 或 **Lectern** 里，点击工具栏上的 **导出 PDF** 按钮（或菜单 **文件 → 导出为 PDF**），一秒生成干净利落的只读 PDF。
 - **两下换上新皮肤**：点启动中心左下角的 **主题（Theme）**（或在编辑器里打开 **工具 → 主题...**），就能边预览边切换 **Apple 现代**、**暖纸青绿**、**Luna 2003 蓝**，还能把工具栏一键换成 **Ribbon 功能区**。
 
-![ATBOffice 外观主题选择器对话框](images/theme-chooser.png)
+![ATBOffice 外观主题选择器对话框](/guide/assets/images/theme-chooser.png)
 *6 种配色方案配 3 种界面样式与布局（经典 Office 2003、Paper 现代扁平、Ribbon 功能区），怎么顺眼怎么搭。*
 
 ---

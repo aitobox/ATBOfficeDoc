@@ -40,10 +40,13 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
+      - name: Check i18n configs and release notes parity
+        run: python3 scripts/sync_i18n_configs.py --check && python3 scripts/sync_releases.py check
+
       - name: Lint Markdown list formatting (MD032)
         run: ./test.sh -l
 
-      - name: Build bilingual landing page and documentation site
+      - name: Build 11-language landing page and documentation site
         run: ./test.sh -b
 
       - name: Verify built site with pytest

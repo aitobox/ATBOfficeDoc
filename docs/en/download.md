@@ -11,12 +11,12 @@ Thank you for your interest in ATBOffice! ATBOffice is available as prebuilt nat
 >
 > - **Standalone DMG Installer**: Native **`arm64` DMG** for Apple Silicon (M1 / M2 / M3 / M4), supporting **macOS 12.0 (Monterey) or later**. Code-signed with Apple Developer ID and notarized by Apple.
 > - **Mac App Store Edition**: Currently **in review (coming soon)** for Apple Silicon (`arm64`) Macs.
-> - **Intel (`x86_64`) Macs**: Prebuilt Intel packages are not published; Intel Mac users can run ATBOffice directly from Python 3.12+ source (see [Section 4](#4-install-from-source-python-312)).
+> - **Intel (`x86_64`) Macs**: Prebuilt Intel packages are not published; Intel Mac users can run ATBOffice directly from Python 3.12+ source (see [Section 4](#install-from-source)).
 
 | Your Mac Configuration | Recommended Option | Minimum OS |
 | :--- | :--- | :--- |
 | **Apple Silicon (M1 / M2 / M3 / M4)** + macOS 12.0 or later | Standalone **`macos-arm64` DMG** (Recommended) or **Mac App Store** *(Coming Soon)* | macOS 12.0 |
-| **Intel (`x86_64`)** | [Install from Source (Python 3.12+)](#4-install-from-source-python-312) | macOS 12.0+ (Python 3.12+) |
+| **Intel (`x86_64`)** | [Install from Source (Python 3.12+)](#install-from-source) | macOS 12.0+ (Python 3.12+) |
 
 *Tip: Not sure which chip or macOS version you have? Click ** > About This Mac** in the top-left corner to check your Chip/Processor and macOS version.*
 
@@ -221,7 +221,7 @@ If you prefer offline installation, cannot add external repositories, or do not 
 
 ---
 
-## 4. Install from Source (Python 3.12+)
+## 4. Install from Source (Python 3.12+) { #install-from-source }
 
 Running from source works on **macOS** (both Apple Silicon and Intel `x86_64`), **Windows**, and **Linux** with **Python 3.12 or higher**:
 

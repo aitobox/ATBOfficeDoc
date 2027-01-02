@@ -1,4 +1,15 @@
-export type LocaleCode = 'en' | 'zh';
+export type LocaleCode =
+  | 'en'
+  | 'zh'
+  | 'zh-hant'
+  | 'de'
+  | 'es'
+  | 'fr'
+  | 'it'
+  | 'ja'
+  | 'ko'
+  | 'pt'
+  | 'ru';
 
 export interface LocaleMeta {
   code: LocaleCode;
@@ -10,6 +21,15 @@ export interface LocaleMeta {
 export const LOCALES: readonly LocaleMeta[] = [
   { code: 'en', htmlLang: 'en', hreflang: 'en', nativeName: 'English' },
   { code: 'zh', htmlLang: 'zh-CN', hreflang: 'zh-Hans', nativeName: '简体中文' },
+  { code: 'zh-hant', htmlLang: 'zh-Hant', hreflang: 'zh-Hant', nativeName: '繁體中文' },
+  { code: 'de', htmlLang: 'de', hreflang: 'de', nativeName: 'Deutsch' },
+  { code: 'es', htmlLang: 'es', hreflang: 'es', nativeName: 'Español' },
+  { code: 'fr', htmlLang: 'fr', hreflang: 'fr', nativeName: 'Français' },
+  { code: 'it', htmlLang: 'it', hreflang: 'it', nativeName: 'Italiano' },
+  { code: 'ja', htmlLang: 'ja', hreflang: 'ja', nativeName: '日本語' },
+  { code: 'ko', htmlLang: 'ko', hreflang: 'ko', nativeName: '한국어' },
+  { code: 'pt', htmlLang: 'pt', hreflang: 'pt', nativeName: 'Português' },
+  { code: 'ru', htmlLang: 'ru', hreflang: 'ru', nativeName: 'Русский' },
 ] as const;
 
 export const LOCALE_CODES: readonly LocaleCode[] = LOCALES.map((l) => l.code);

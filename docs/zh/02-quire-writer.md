@@ -2,7 +2,7 @@
 
 **Quire** 是 ATBOffice 的文字处理应用 —— 界面清爽不吵闹，写几行随手备忘录很轻快，排几十页的正式商业报告也稳得住。
 
-![Quire 文字处理器以 Apple 现代风格打开会议议程模板](images/quire-overview.png)
+![Quire 文字处理器以 Apple 现代风格打开会议议程模板](/guide/assets/images/quire-overview.png)
 *Quire 呈现真实纸面画布，标尺、格式工具栏、表格工具和底部状态栏一目了然。*
 
 ---
@@ -24,7 +24,7 @@
 - **页眉、页脚与页码**：双击页面顶部或底部空白处（或走 **插入** 菜单），就能加上文档标题、日期和自动递增的页码。
 - **插图、艺术字与图形**：随手插入照片，用底部绘图工具栏画线条、箭头和标注框，还能加醒目的 **艺术字（WordArt）** 标题。
 
-![Quire 深度编辑能力展示：表格自动套用格式、尾注、文字环绕与 HTML 粘贴](images/showcase-quire-deep-editing.jpg)
+![Quire 深度编辑能力展示：表格自动套用格式、尾注、文字环绕与 HTML 粘贴](/guide/assets/images/showcase-quire-deep-editing.jpg)
 *Quire 内置表格自动套用格式、尾注、图文环绕与 HTML 粘贴等深度排版能力，排会议议程和正式报告都得心应手。*
 
 ---
@@ -43,7 +43,7 @@
 - **Markdown 与 PDF 导出**：既能直接打开 Markdown 笔记写作，定稿后还能一键导出 **PDF**，发出去不怕版式错位。
 - **打开加密文档**：支持受密码保护的 Office 文档，敏感草稿照样放心看、放心改。
 
-![ATBOffice 编辑器核心引擎一览：原地 lxml OOXML、结构级撤销、原生输入法与加密文档](images/showcase-editors-engine.jpg)
+![ATBOffice 编辑器核心引擎一览：原地 lxml OOXML、结构级撤销、原生输入法与加密文档](/guide/assets/images/showcase-editors-engine.jpg)
 *底层采用原地 `lxml` OOXML 读写与结构级撤销，同时完整支持原生输入法（IME）、离线 WordNet 词库、加密文档与 PDF 导出。*
 
 ---
@@ -52,7 +52,7 @@
 
 更喜欢把功能按标签页分组摆开（`主页`、`插入`、`页面布局`、`信函与邮件`、`审阅`、`视图`）？随时点 **工具 → 主题...** 切换到 **Ribbon 功能区** —— 界面当场重排完成，不用重启也不用关文档。
 
-![Quire 文字处理器切换为暖纸青绿配色与 Ribbon 功能区布局](images/quire-ribbon.png)
+![Quire 文字处理器切换为暖纸青绿配色与 Ribbon 功能区布局](/guide/assets/images/quire-ribbon.png)
 *“暖纸青绿 + Ribbon 功能区”模式下的 Quire，正在编辑“会议记录”模板。*
 
 ---

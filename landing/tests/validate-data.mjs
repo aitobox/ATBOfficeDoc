@@ -58,10 +58,10 @@ function collectLeafStrings(value, prefix = '') {
   return [];
 }
 
-console.log('Validating ATBOffice landing page data and bilingual parity...');
+console.log('Validating ATBOffice landing page data and 11-language parity...');
 
 // 1. Validate locale list completeness
-assert.equal(LOCALES.length, 2, 'Expected exactly 2 locales (en, zh)');
+assert.equal(LOCALES.length, 11, 'Expected exactly 11 locales');
 assert.deepEqual(
   Object.keys(DICTIONARIES).sort(),
   [...LOCALE_CODES].sort(),

@@ -2,7 +2,7 @@
 
 **Ledger** 是 ATBOffice 的电子表格应用 —— 算得快、看得清，专为真实工作和生活里的数字而打造，无论是算家庭月度账本，还是核对 60 期贷款还款明细都清晰利落。
 
-![Ledger 电子表格打开贷款摊销计划表模板](images/ledger-overview.png)
+![Ledger 电子表格打开贷款摊销计划表模板](/guide/assets/images/ledger-overview.png)
 *Ledger 运行“贷款摊销计划表”模板，实时呈现 PMT 还款公式、货币格式与清晰的行列标题。*
 
 ---
@@ -23,7 +23,7 @@
 - **智能自动填充**：拖住选中单元格右下角的小圆点往下拉，日期、星期、递增序号或者整列公式瞬间铺满一整列。
 - **单元格富文本与数字格式**：为重要合计行换上醒目字体、会计/货币格式、百分比或标准日期格式，重点数字一眼抓出。
 
-![Ledger 公式引擎展示：动态引用偏移、F4 辅助切换与实时图表](images/showcase-ledger-formulas.jpg)
+![Ledger 公式引擎展示：动态引用偏移、F4 辅助切换与实时图表](/guide/assets/images/showcase-ledger-formulas.jpg)
 *内置 520+ 公式函数，支持插入行列时的引用自动偏移、`F4` 引用辅助、实时图表与工作表保护。*
 
 ---
@@ -53,5 +53,5 @@
 - **财务与账单**：*贷款摊销计划表*、*个人月度预算*、*差旅费用报销单*、*销售发票*
 - **工作与规划**：*考勤卡*、*项目任务跟踪表*、*购物清单*、*每周日程*
 
-![ATBOffice 启动中心模板库展示 Ledger 电子表格内置模板](images/start-center-ledger-templates.jpg)
+![ATBOffice 启动中心模板库展示 Ledger 电子表格内置模板](/guide/assets/images/start-center-ledger-templates.jpg)
 *在启动中心的模板库中即可一键新建空白工作簿，或直接套用贷款摊销、差旅报销、月度预算与任务跟踪等 Ledger 模板。*

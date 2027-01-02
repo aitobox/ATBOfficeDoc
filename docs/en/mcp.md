@@ -52,7 +52,7 @@ Most people should use **Method 1**. Only use **Method 2** if your AI app specif
 5. Click **Copy** at the bottom-left.
 6. Look at the line right above the text box — it tells you exactly which file to open (see the tab for your operating system below). Open that file in any text editor, paste the copied text inside, and save it.
 
-![ATBOffice AI Assistant (MCP) Console showing Claude Desktop stdio client setup](images/mcp-console-client-claude.png)
+![ATBOffice AI Assistant (MCP) Console showing Claude Desktop stdio client setup](/guide/assets/images/mcp-console-client-claude.png)
 *Follow the console top to bottom: confirm the blue `Listening on...` dot (1), select **Claude Desktop** and **Smart mode** (2), check **`Connected. Tools available: 15`** with **Test Connection** (3), then click **Copy** (4). (The console layout and buttons are identical on Windows and Linux — clicking **Copy** automatically inserts the right path for your machine.)*
 
 Pick your operating system below to check config paths, sample JSON, and platform tips (switching once updates every platform tab on this page):
@@ -178,7 +178,7 @@ Use this option **only** if your AI app asks for an HTTP URL and token instead o
 3. Click **Copy** and paste the settings into your AI app's HTTP MCP configuration.
 4. Click **Test Connection** to verify it reads **`Connected. Tools available: 15`**.
 
-![ATBOffice AI Assistant (MCP) Console showing Streamable HTTP client setup](images/mcp-console-client-http.png)
+![ATBOffice AI Assistant (MCP) Console showing Streamable HTTP client setup](/guide/assets/images/mcp-console-client-http.png)
 *Choosing **Streamable HTTP** generates a local address (`http://127.0.0.1:7345/mcp`) and a one-time security token. Notice the reminder right above the box: **copy these settings again whenever you restart the MCP server**.*
 
 For reference, the generated configuration looks like this:
@@ -248,7 +248,7 @@ Doing that by hand (rewriting 20 slides, finding matching illustrations, removin
 
    Best of all, the AI automatically exports a preview to inspect every single slide itself — catching and fixing divider lines crossing text, illustrations overlapping labels, and awkward line breaks before saving the finished file.
 
-![Side-by-side ATBOffice Lectern screenshot: new National Day presentation on the left and untouched original Mid-Autumn template on the right](images/mcp-case-ppt-theme-swap.jpg)
+![Side-by-side ATBOffice Lectern screenshot: new National Day presentation on the left and untouched original Mid-Autumn template on the right](/guide/assets/images/mcp-case-ppt-theme-swap.jpg)
 *Side-by-side result: the brand-new National Day deck (`欢度国庆节主题介绍.pptx`) sits on the left, while the original Mid-Autumn template stays completely untouched on the right. You can press `Ctrl+Z` / `Cmd+Z` anytime or ask the AI to tweak any single slide.*
 
 > [!TIP]

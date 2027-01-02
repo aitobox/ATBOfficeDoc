@@ -1,0 +1,26 @@
+---
+import { LOCALES, getLocaleMeta, type LocaleCode } from '../../../data/site';
+
+export function getStaticPaths() {
+  return LOCALES.map((loc) => ({
+    params: { lang: loc.code },
+  }));
+}
+
+const { lang } = Astro.params as { lang: LocaleCode };
+const meta = getLocaleMeta(lang);
+const target = `/guide/${lang}/privacy_policy/`;
+---
+
+<!doctype html>
+<html lang={meta.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={`https://office.aitobox.com${target}`} />
+    <title>Redirecting to ATBOffice Privacy Policy...</title>
+  </head>
+  <body>
+    <p>Redirecting to <a href={target}>ATBOffice Privacy Policy</a>...</p>
+  </body>
+</html>

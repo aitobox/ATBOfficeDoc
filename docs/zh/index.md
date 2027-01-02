@@ -7,7 +7,7 @@
 > [!TIP]
 > **第一次打开 ATBOffice？** 直接看 **[第 1 章：5 分钟快速上手 →](01-first-5-minutes.md)**，从认识启动中心到保存第一份成品文档，五分钟轻松搞定。
 
-![ATBOffice 跨平台原生办公套件宣传图，支持 Apple 现代 HIG 与经典 Luna 主题](images/showcase-brand-hero.jpg)
+![ATBOffice 跨平台原生办公套件宣传图，支持 Apple 现代 HIG 与经典 Luna 主题](/guide/assets/images/showcase-brand-hero.jpg)
 *ATBOffice 原生覆盖 macOS（公证直装 DMG 与即将上线的 Mac App Store）、Linux（APT / DNF / Zypper / AUR、`.deb`、`.rpm`、AppImage 与 `.tar.gz`）及 Windows x64，同时提供 Apple 现代 HIG 与经典 Luna 两种视觉风格。*
 
 ---
@@ -31,7 +31,7 @@
 | **记预算、写公式或整理分析数据** | **Ledger** *（电子表格）* | `.xlsx`、传统 `.xls` | [第 3 章：Ledger →](03-ledger-spreadsheet.md) |
 | **做幻灯片并全屏上台演示** | **Lectern** *（演示文稿）* | `.pptx`、导出 PDF | [第 4 章：Lectern →](04-lectern-presentations.md) |
 
-![ATBOffice 三大原生编辑器全景一览：Quire Writer、Ledger Sheets 与 Lectern Slides](images/showcase-suite-overview.jpg)
+![ATBOffice 三大原生编辑器全景一览：Quire Writer、Ledger Sheets 与 Lectern Slides](/guide/assets/images/showcase-suite-overview.jpg)
 *三大原生编辑器、520+ 电子表格函数与 9 种实时切换的界面语言，全部收拢在同一套模块化桌面套件里。*
 
 ---

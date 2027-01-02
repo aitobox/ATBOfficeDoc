@@ -8,12 +8,12 @@ ATBOffice 不只想做臃肿办公软件的“替代品”—— 它把很多真
 
 大多数办公软件只给你一套固定皮肤。在 ATBOffice 里，你可以把 **6 种配色方案和 3 种界面布局任意混搭** —— 而且支持 **实时主题预览**，点一下，所有打开着的窗口当场换新装。
 
-![同一文档下 Apple 现代 HIG 主题与经典 Luna 2003 主题的同屏对比](images/showcase-dual-era-ui.jpg)
+![同一文档下 Apple 现代 HIG 主题与经典 Luna 2003 主题的同屏对比](/guide/assets/images/showcase-dual-era-ui.jpg)
 *Apple 现代 HIG + Ribbon（左）与经典 Luna 2003（右）同屏对比，搭配 `@2x` 高分图标，经典手感和现代美学随心切换。*
 
 点启动中心左下角的 **主题（Theme）**（或在任意编辑器里打开 **工具 → 主题...**）：
 
-![ATBOffice 外观主题选择器展示 6 种配色方案与 3 种布局](images/theme-chooser.png)
+![ATBOffice 外观主题选择器展示 6 种配色方案与 3 种布局](/guide/assets/images/theme-chooser.png)
 *上面挑配色方案（Color Palette），下面选界面样式与布局（UI Style and Layout），想怎么搭就怎么搭。*
 
 - **6 种配色方案**：
@@ -30,12 +30,12 @@ ATBOffice 不只想做臃肿办公软件的“替代品”—— 它把很多真
 
 想一秒找回当年 Office 2003 的顺手节奏？试试 **Luna 2003 蓝 + 经典 Office 2003**：
 
-![Quire 切换为经典 Luna 2003 蓝样式](images/classic-luna-2003.png)
+![Quire 切换为经典 Luna 2003 蓝样式](/guide/assets/images/classic-luna-2003.png)
 *Luna 2003 蓝 + 经典 Office 2003 布局下的 Quire —— 老用户的肌肉记忆瞬间回来。*
 
 偏爱舒展安静的现代功能区？试试 **暖纸青绿 + Ribbon 功能区**：
 
-![Quire 切换为暖纸青绿配色与 Ribbon 功能区布局](images/quire-ribbon.png)
+![Quire 切换为暖纸青绿配色与 Ribbon 功能区布局](/guide/assets/images/quire-ribbon.png)
 *还是同一份文档，点两下就能换出截然不同的视觉氛围。*
 
 ---
@@ -56,7 +56,7 @@ ATBOffice 不只想做臃肿办公软件的“替代品”—— 它把很多真
 
 点下 **应用（Apply）** 或 **确定（OK）**，**屏幕上所有开着的窗口都会立刻切换成新语言** —— 不用关文档，也不用重启软件。
 
-![ATBOffice 选项对话框打开语言选项卡](images/options-and-language.png)
+![ATBOffice 选项对话框打开语言选项卡](/guide/assets/images/options-and-language.png)
 *在“工具 → 选项”里，除了实时切语言，还能调整界面缩放、默认字体以及自动恢复间隔。*
 
 ---

@@ -3,6 +3,6 @@
 {% block extrahead %}
   {{ super() }}
   {% if config.extra and config.extra.multilingual %}
-  <script src="{{ 'javascripts/language-detector.js' | url }}"></script>
+  <script src="/guide/assets/javascripts/language-detector.js"></script>
   {% endif %}
 {% endblock %}

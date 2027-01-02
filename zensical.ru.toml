@@ -1,0 +1,101 @@
+[project]
+site_name        = "ATBOffice"
+site_url         = "https://office.aitobox.com/guide/ru/"
+site_description = "Быстрый, приватный и автономный настольный офисный пакет для Windows, macOS и Linux."
+copyright        = "Copyright © 2026 ATBOffice"
+repo_url         = "https://github.com/aitobox/ATBOffice"
+repo_name        = "ATBOffice"
+docs_dir         = "docs/ru"
+site_dir         = "site/guide/ru"
+
+extra_javascript = [
+  "/guide/assets/javascripts/ascii-diagram.js",
+  "/guide/assets/vendor/katex/katex.min.js",
+  "/guide/assets/vendor/katex/contrib/auto-render.min.js",
+  "/guide/assets/vendor/katex/contrib/copy-tex.min.js",
+  "/guide/assets/vendor/katex/contrib/mhchem.min.js",
+  "/guide/assets/javascripts/katex.js",
+  "/guide/assets/javascripts/releases-live.js"
+]
+extra_css = [
+  "/guide/assets/vendor/katex/katex.min.css",
+  "/guide/assets/stylesheets/extra.css"
+]
+
+nav = [
+  { "Главная" = "index.md" },
+  { "Загрузка и установка" = "download.md" },
+  { "1. Первые 5 минут" = "01-first-5-minutes.md" },
+  { "2. Quire — Текстовый процессор" = "02-quire-writer.md" },
+  { "3. Ledger — Электронные таблицы" = "03-ledger-spreadsheet.md" },
+  { "4. Lectern — Презентации" = "04-lectern-presentations.md" },
+  { "5. Особенности и горячие клавиши" = "05-highlights-and-tips.md" },
+  { "ИИ-ассистенты (MCP)" = "mcp.md" },
+  { "Политика конфиденциальности" = "privacy_policy.md" },
+  { "История версий" = "releases.md" }
+]
+
+[project.theme]
+name        = "material"
+custom_dir  = "overrides"
+language    = "ru"
+palette     = [
+  { scheme = "default", primary = "light-blue", accent = "cyan", media = "(prefers-color-scheme: light)" },
+  { scheme = "slate", primary = "light-blue", accent = "cyan", media = "(prefers-color-scheme: dark)" }
+]
+font        = { text = "Inter", code = "JetBrains Mono" }
+features    = [
+  "navigation.top",
+  "navigation.footer",
+  "search.highlight",
+  "content.code.copy",
+  "content.tabs.link"
+]
+
+[project.extra]
+multilingual = true
+homepage = "/ru/"
+alternate = [
+  { name = "English", link = "/guide/en/", lang = "en" },
+  { name = "简体中文", link = "/guide/zh/", lang = "zh" },
+  { name = "繁體中文", link = "/guide/zh-hant/", lang = "zh-hant" },
+  { name = "Deutsch", link = "/guide/de/", lang = "de" },
+  { name = "Español", link = "/guide/es/", lang = "es" },
+  { name = "Français", link = "/guide/fr/", lang = "fr" },
+  { name = "Italiano", link = "/guide/it/", lang = "it" },
+  { name = "日本語", link = "/guide/ja/", lang = "ja" },
+  { name = "한국어", link = "/guide/ko/", lang = "ko" },
+  { name = "Português", link = "/guide/pt/", lang = "pt" },
+  { name = "Русский", link = "/guide/ru/", lang = "ru" }
+]
+app_store_url = "https://apps.apple.com/app/atboffice/id6845010074"
+contact_email = "aitobox@outlook.com"
+forum_url = "https://www.reddit.com/r/AIToBox/"
+footer_links = [
+  { text = "Политика конфиденциальности", url = "/guide/ru/privacy_policy/" }
+]
+
+[project.markdown_extensions]
+admonition = {}
+gfm_admonition = {}
+abbr = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc = { permalink = true }
+"pymdownx.arithmatex" = { generic = true }
+"pymdownx.betterem" = {}
+"pymdownx.caret" = {}
+"pymdownx.details" = {}
+"pymdownx.emoji" = { emoji_generator = "zensical.extensions.emoji.to_svg", emoji_index = "zensical.extensions.emoji.twemoji" }
+"pymdownx.highlight" = { anchor_linenums = true, line_spans = "__span", pygments_lang_class = true }
+"pymdownx.inlinehilite" = {}
+"pymdownx.keys" = {}
+"pymdownx.magiclink" = {}
+"pymdownx.mark" = {}
+"pymdownx.smartsymbols" = {}
+"pymdownx.superfences" = { custom_fences = [{ name = "mermaid", class = "mermaid" }] }
+"pymdownx.tabbed" = { alternate_style = true, combine_header_slug = true }
+"pymdownx.tasklist" = { custom_checkbox = true }
+"pymdownx.tilde" = {}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Sync canonical ATBOffice screenshots from ../docs/en/images/
+ * Sync canonical ATBOffice screenshots from ../docs/_shared/images/
  * into landing/public/images/screenshots/ as a single source of truth.
  */
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const landingRoot = path.resolve(__dirname, '..');
-const srcDir = path.resolve(landingRoot, '..', 'docs', 'en', 'images');
+const srcDir = path.resolve(landingRoot, '..', 'docs', '_shared', 'images');
 const destDir = path.resolve(landingRoot, 'public', 'images', 'screenshots');
 
 const EXPECTED_FILES = [

@@ -9,17 +9,17 @@ docs_dir         = "docs/zh"
 site_dir         = "site/guide/zh"
 
 extra_javascript = [
-  "javascripts/ascii-diagram.js",
-  "vendor/katex/katex.min.js",
-  "vendor/katex/contrib/auto-render.min.js",
-  "vendor/katex/contrib/copy-tex.min.js",
-  "vendor/katex/contrib/mhchem.min.js",
-  "javascripts/katex.js",
-  "javascripts/releases-live.js"
+  "/guide/assets/javascripts/ascii-diagram.js",
+  "/guide/assets/vendor/katex/katex.min.js",
+  "/guide/assets/vendor/katex/contrib/auto-render.min.js",
+  "/guide/assets/vendor/katex/contrib/copy-tex.min.js",
+  "/guide/assets/vendor/katex/contrib/mhchem.min.js",
+  "/guide/assets/javascripts/katex.js",
+  "/guide/assets/javascripts/releases-live.js"
 ]
 extra_css = [
-  "vendor/katex/katex.min.css",
-  "stylesheets/extra.css"
+  "/guide/assets/vendor/katex/katex.min.css",
+  "/guide/assets/stylesheets/extra.css"
 ]
 
 nav = [
@@ -57,7 +57,16 @@ multilingual = true
 homepage = "/zh/"
 alternate = [
   { name = "English", link = "/guide/en/", lang = "en" },
-  { name = "简体中文", link = "/guide/zh/", lang = "zh" }
+  { name = "简体中文", link = "/guide/zh/", lang = "zh" },
+  { name = "繁體中文", link = "/guide/zh-hant/", lang = "zh-hant" },
+  { name = "Deutsch", link = "/guide/de/", lang = "de" },
+  { name = "Español", link = "/guide/es/", lang = "es" },
+  { name = "Français", link = "/guide/fr/", lang = "fr" },
+  { name = "Italiano", link = "/guide/it/", lang = "it" },
+  { name = "日本語", link = "/guide/ja/", lang = "ja" },
+  { name = "한국어", link = "/guide/ko/", lang = "ko" },
+  { name = "Português", link = "/guide/pt/", lang = "pt" },
+  { name = "Русский", link = "/guide/ru/", lang = "ru" }
 ]
 app_store_url = "https://apps.apple.com/app/atboffice/id6845010074"
 contact_email = "aitobox@outlook.com"

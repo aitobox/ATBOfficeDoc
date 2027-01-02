@@ -13,7 +13,7 @@ When you launch ATBOffice, the **Start Center** opens first — think of it as y
 - **Main area (`Recent Documents`)**: Shows files you worked on recently with page-1 thumbnails so you can jump right back in.
 - **Automatic recovery banner**: If your computer ever loses power while you were writing, ATBOffice surfaces saved **AutoRecover** drafts right at the top of the Start Center the next time you open it.
 
-![ATBOffice Start Center Recent Documents view](images/start-center-recent.png)
+![ATBOffice Start Center Recent Documents view](/guide/assets/images/start-center-recent.png)
 *The Start Center gives you one-click access to recent work, new documents, and appearance settings.*
 
 ---
@@ -28,7 +28,7 @@ Click **Template Gallery** in the left sidebar to browse **22 ready-made templat
 
 Click any card to open a fresh, pre-formatted copy ready for your own words and numbers.
 
-![ATBOffice Template Gallery showing built-in templates](images/start-center-templates.png)
+![ATBOffice Template Gallery showing built-in templates](/guide/assets/images/start-center-templates.png)
 *Pick a template card in the Template Gallery instead of formatting from scratch.*
 
 ---
@@ -51,7 +51,7 @@ Can't remember where "Page Numbers", "Freeze Panes", or "Export to PDF" lives? D
 2. Type a plain word like `table`, `pdf`, `theme`, or `sort`.
 3. Click the matching result — or press `Enter` — to run the command right away.
 
-![Quire window close-up showing quick-access Save and Undo controls, Ribbon UI, and the top-right command search bar](images/showcase-quire-command-bar.jpg)
+![Quire window close-up showing quick-access Save and Undo controls, Ribbon UI, and the top-right command search bar](/guide/assets/images/showcase-quire-command-bar.jpg)
 *Quire in Apple Modern HIG + Ribbon mode: instant Save/Undo controls on the top left and `Alt+Q` command search on the top right.*
 
 > [!TIP]
@@ -66,7 +66,7 @@ Ready to share a finished document or deck so nobody accidentally shifts the lay
 - **Share as PDF**: In **Quire** or **Lectern**, click the **Export PDF** button on the toolbar (or **File → Export as PDF**) to create a crisp, ready-to-send PDF.
 - **Switch your look in 2 clicks**: Click **Theme** in the bottom-left of the Start Center (or **Tools → Theme...** inside any editor) to try **Apple Modern**, **Warm Paper**, **Luna 2003 Blue**, or switch toolbars to **Ribbon** with live preview.
 
-![ATBOffice Appearance Theme Chooser dialog](images/theme-chooser.png)
+![ATBOffice Appearance Theme Chooser dialog](/guide/assets/images/theme-chooser.png)
 *Mix and match any of the 6 color palettes with Classic Office 2003, Paper Modern Flat, or Ribbon layouts.*
 
 ---

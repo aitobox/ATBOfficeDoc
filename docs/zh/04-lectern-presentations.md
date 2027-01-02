@@ -2,7 +2,7 @@
 
 **Lectern** 是 ATBOffice 的演示文稿应用 —— 轻快顺手，让你把心思花在讲清楚故事上，而不是在臃肿复杂的工具栏里打转。
 
-![Lectern 演示文稿在普通视图下打开团队会议模板](images/lectern-overview.png)
+![Lectern 演示文稿在普通视图下打开团队会议模板](/guide/assets/images/lectern-overview.png)
 *Lectern 的普通视图把缩略图放在左侧、主画布放在中央、演讲者备注贴在下方，写稿排版两不误。*
 
 ---
@@ -24,7 +24,7 @@
 - **形状、表格与图表**：底部绘图工具栏里备好了形状、箭头、文本框、艺术字、图片和 **SmartArt** 关系图，也能随时插入整齐的数据表格和图表。
 - **版式对齐不费劲**：标题页、双栏页、对比页版式开箱即用，标题和要点自动对齐，整套幻灯片看起来统一又专业。
 
-![Lectern 工业级演示能力展示：幻灯片母版、SmartArt、自定义动画、演讲者视图与 DrawingML/EMF 渲染](images/showcase-lectern-parity.jpg)
+![Lectern 工业级演示能力展示：幻灯片母版、SmartArt、自定义动画、演讲者视图与 DrawingML/EMF 渲染](/guide/assets/images/showcase-lectern-parity.jpg)
 *支持幻灯片母版、SmartArt、自定义动画与演讲者视图，并原生提供锐利清晰的 DrawingML 与 EMF/WMF 图形渲染。*
 
 ---
@@ -42,7 +42,7 @@
 - **原生 `.pptx` 无损往来**：同事发来的 PowerPoint 演示文稿直接打开就能改，存回 `.pptx` 时未修改的原始包部件同样完好无损。
 - **一键导出 PDF 讲义**：点工具栏上的 **导出 PDF** 按钮（或 **文件 → 导出为 PDF**），会前发预习材料、会后留档分享都不用担心缺字体、跑版式。
 
-![Lectern 演示引擎与跨语种定制展示：DrawingML/EMF 保真、双时代主题与 9 种界面语言](images/showcase-engine-locales.jpg)
+![Lectern 演示引擎与跨语种定制展示：DrawingML/EMF 保真、双时代主题与 9 种界面语言](/guide/assets/images/showcase-engine-locales.jpg)
 *Lectern 完整整合 DrawingML 预设几何图形、EMF/WMF 保真与原地 `lxml` XML 读写，同时支持双时代主题与 9 种语言即时切换。*
 
 ---

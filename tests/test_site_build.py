@@ -1,4 +1,4 @@
-"""Automated build verification tests for the ATBOffice bilingual site."""
+"""Automated build verification tests for the ATBOffice 11-language site."""
 
 import json
 import os
@@ -13,6 +13,9 @@ import pytest
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SITE_DIR = ROOT_DIR / "site"
+LOCALES_FILE = ROOT_DIR / "data" / "locales.json"
+LOCALES = json.loads(LOCALES_FILE.read_text(encoding="utf-8"))
+LOCALE_CODES = [loc["code"] for loc in LOCALES]
 
 CHAPTER_SLUGS = [
     "index.md",
@@ -57,21 +60,19 @@ FORBIDDEN_LEFTOVERS = [
     "cmder.aitobox.com",
     "ATBPlayer",
     "player.aitobox.com",
-    "/guide/ja/",
     "/guide/zh-tw/",
-    "/guide/zh-hant/",
-    "/ja/",
     "Epic #1064",
 ]
 
 
 class AssetExtractor(HTMLParser):
-    """Collect image sources, script sources, and anchor hrefs from HTML."""
+    """Collect image sources, script sources, stylesheet links, and anchor hrefs from HTML."""
 
     def __init__(self) -> None:
         super().__init__()
         self.img_srcs: list[str] = []
         self.script_srcs: list[str] = []
+        self.stylesheet_hrefs: list[str] = []
         self.hrefs: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -80,6 +81,8 @@ class AssetExtractor(HTMLParser):
             self.img_srcs.append(attr_map["src"])
         elif tag == "script" and attr_map.get("src"):
             self.script_srcs.append(attr_map["src"])
+        elif tag == "link" and attr_map.get("rel") == "stylesheet" and attr_map.get("href"):
+            self.stylesheet_hrefs.append(attr_map["href"])
         elif tag == "a" and attr_map.get("href"):
             self.hrefs.append(attr_map["href"])
 
@@ -91,10 +94,75 @@ def slug_to_html_path(lang_dir: Path, md_filename: str) -> Path:
     return lang_dir / stem / "index.html"
 
 
-def test_legacy_docs_guide_removed() -> None:
-    assert not (ROOT_DIR / "docs" / "guide").exists(), (
-        "Legacy docs/guide directory must be removed after migration to docs/en/"
+def _resolve_local_asset(html_file: Path, src: str) -> Path:
+    clean = src.split("#", 1)[0].split("?", 1)[0]
+    if clean.startswith("/"):
+        return (SITE_DIR / clean.lstrip("/")).resolve()
+    return (html_file.parent / clean).resolve()
+
+
+def test_canonical_11_locales_and_astro_parity() -> None:
+    assert len(LOCALES) == 11, f"Expected 11 locales in data/locales.json, got {len(LOCALES)}"
+    assert LOCALE_CODES == ["en", "zh", "zh-hant", "de", "es", "fr", "it", "ja", "ko", "pt", "ru"]
+
+    site_ts = (ROOT_DIR / "landing" / "src" / "data" / "site.ts").read_text(encoding="utf-8")
+    pattern = re.compile(
+        r"\{\s*code:\s*'([^']+)',\s*htmlLang:\s*'([^']+)',\s*hreflang:\s*'([^']+)',\s*nativeName:\s*'([^']+)'\s*\}"
     )
+    ts_locales = [
+        {"code": c, "html_lang": hl, "hreflang": hr, "native_name": nn}
+        for c, hl, hr, nn in pattern.findall(site_ts)
+    ]
+    json_locales = [
+        {
+            "code": loc["code"],
+            "html_lang": loc["html_lang"],
+            "hreflang": loc["hreflang"],
+            "native_name": loc["native_name"],
+        }
+        for loc in LOCALES
+    ]
+    assert ts_locales == json_locales, "landing/src/data/site.ts LOCALES must match data/locales.json"
+
+
+def test_i18n_configs_and_releases_sync_checks_pass() -> None:
+    cfg_res = subprocess.run(
+        [sys.executable, str(ROOT_DIR / "scripts" / "sync_i18n_configs.py"), "--check"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert cfg_res.returncode == 0, f"sync_i18n_configs.py --check failed:\n{cfg_res.stdout}\n{cfg_res.stderr}"
+
+    rel_res = subprocess.run(
+        [sys.executable, str(ROOT_DIR / "scripts" / "sync_releases.py"), "check"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert rel_res.returncode == 0, f"sync_releases.py check failed:\n{rel_res.stdout}\n{rel_res.stderr}"
+
+
+def test_shared_assets_deduplicated_and_no_legacy_dirs() -> None:
+    assert not (ROOT_DIR / "docs" / "guide").exists(), (
+        "Legacy docs/guide directory must be removed"
+    )
+
+    shared_dir = ROOT_DIR / "docs" / "_shared"
+    for sub in ("images", "stylesheets", "javascripts", "vendor"):
+        assert (shared_dir / sub).is_dir(), f"Missing shared asset directory: {shared_dir / sub}"
+        for lang in LOCALE_CODES:
+            dup = ROOT_DIR / "docs" / lang / sub
+            assert not dup.exists(), f"Duplicate asset directory must not exist in docs/{lang}/: {dup}"
+
+    built_assets = SITE_DIR / "guide" / "assets"
+    assert built_assets.is_dir(), f"Missing built shared assets directory: {built_assets}"
+    for img_name in EXPECTED_IMAGES:
+        assert (built_assets / "images" / img_name).is_file(), f"Missing shared image: {img_name}"
+    assert (built_assets / "stylesheets" / "extra.css").is_file()
+    assert (built_assets / "vendor" / "katex" / "katex.min.css").is_file()
+    for js_name in ("ascii-diagram.js", "katex.js", "language-detector.js", "releases-live.js"):
+        assert (built_assets / "javascripts" / js_name).is_file(), f"Missing shared JS: {js_name}"
 
 
 def test_site_root_artifacts_exist() -> None:
@@ -108,8 +176,8 @@ def test_site_root_artifacts_exist() -> None:
     assert cname.read_text(encoding="utf-8").strip() == "office.aitobox.com"
 
 
-def test_all_chapters_and_images_built_for_en_and_zh() -> None:
-    for lang in ("en", "zh"):
+def test_all_chapters_built_for_all_11_locales() -> None:
+    for lang in LOCALE_CODES:
         lang_site = SITE_DIR / "guide" / lang
         assert lang_site.is_dir(), f"Missing built language directory: {lang_site}"
 
@@ -117,15 +185,9 @@ def test_all_chapters_and_images_built_for_en_and_zh() -> None:
             html_file = slug_to_html_path(lang_site, md_name)
             assert html_file.is_file(), f"Missing built HTML page: {html_file}"
 
-        images_dir = lang_site / "images"
-        assert images_dir.is_dir(), f"Missing built images directory: {images_dir}"
-        for img_name in EXPECTED_IMAGES:
-            img_path = images_dir / img_name
-            assert img_path.is_file(), f"Missing image in {lang}: {img_path}"
 
-
-def test_all_built_images_resolve_on_disk() -> None:
-    for lang in ("en", "zh"):
+def test_all_built_images_scripts_and_css_resolve_on_disk() -> None:
+    for lang in LOCALE_CODES:
         lang_site = SITE_DIR / "guide" / lang
         for md_name in CHAPTER_SLUGS:
             html_file = slug_to_html_path(lang_site, md_name)
@@ -136,9 +198,25 @@ def test_all_built_images_resolve_on_disk() -> None:
             for src in parser.img_srcs:
                 if src.startswith(("http://", "https://", "data:")):
                     continue
-                resolved = (html_file.parent / src).resolve()
+                resolved = _resolve_local_asset(html_file, src)
                 assert resolved.is_file(), (
                     f"Broken image src '{src}' in {html_file} (resolved to {resolved})"
+                )
+
+            for src in parser.script_srcs:
+                if src.startswith(("http://", "https://", "data:")):
+                    continue
+                resolved = _resolve_local_asset(html_file, src)
+                assert resolved.is_file(), (
+                    f"Broken script src '{src}' in {html_file} (resolved to {resolved})"
+                )
+
+            for href in parser.stylesheet_hrefs:
+                if href.startswith(("http://", "https://", "data:")):
+                    continue
+                resolved = _resolve_local_asset(html_file, href)
+                assert resolved.is_file(), (
+                    f"Broken stylesheet href '{href}' in {html_file} (resolved to {resolved})"
                 )
 
 
@@ -150,10 +228,8 @@ def test_header_footer_and_language_switcher_links() -> None:
         "https://www.reddit.com/r/AIToBox/",
     ]
 
-    for lang, privacy_url in (
-        ("en", "/guide/en/privacy_policy/"),
-        ("zh", "/guide/zh/privacy_policy/"),
-    ):
+    for lang in LOCALE_CODES:
+        privacy_url = f"/guide/{lang}/privacy_policy/"
         html_file = SITE_DIR / "guide" / lang / "index.html"
         content = html_file.read_text(encoding="utf-8")
         parser = AssetExtractor()
@@ -172,29 +248,26 @@ def test_header_footer_and_language_switcher_links() -> None:
             f"Missing language switcher link '/guide/{lang}/' in {html_file}"
         )
 
-        # Ensure language-detector.js is loaded exactly once per page
         detector_scripts = [
             s for s in parser.script_srcs if "language-detector.js" in s
         ]
-        assert len(detector_scripts) == 1, (
-            f"Expected language-detector.js once in {html_file}, found {detector_scripts}"
+        assert detector_scripts == ["/guide/assets/javascripts/language-detector.js"], (
+            f"Expected shared language-detector.js once in {html_file}, found {detector_scripts}"
         )
 
 
-def test_language_switcher_preserves_chapter_slug() -> None:
-    for lang in ("en", "zh"):
+def test_language_switcher_preserves_chapter_slug_across_all_11_locales() -> None:
+    for lang in LOCALE_CODES:
         for slug in ("02-quire-writer", "download", "mcp", "releases"):
             html_file = SITE_DIR / "guide" / lang / slug / "index.html"
             content = html_file.read_text(encoding="utf-8")
             parser = AssetExtractor()
             parser.feed(content)
 
-            assert any(
-                href.endswith(f"/guide/en/{slug}/") for href in parser.hrefs
-            ), f"Missing EN chapter switcher href for '{slug}' in {html_file}"
-            assert any(
-                href.endswith(f"/guide/zh/{slug}/") for href in parser.hrefs
-            ), f"Missing ZH chapter switcher href for '{slug}' in {html_file}"
+            for target_lang in LOCALE_CODES:
+                assert any(
+                    href.endswith(f"/guide/{target_lang}/{slug}/") for href in parser.hrefs
+                ), f"Missing {target_lang} chapter switcher href for '{slug}' in {html_file}"
 
 
 def test_no_template_leftovers_in_built_site() -> None:
@@ -206,34 +279,32 @@ def test_no_template_leftovers_in_built_site() -> None:
             text = fpath.read_text(encoding="utf-8", errors="ignore")
             for token in FORBIDDEN_LEFTOVERS:
                 assert token not in text, f"Forbidden leftover '{token}' found in {fpath}"
-            # Ensure no raw leftover breadcrumb lines from legacy GitHub markdown
             assert not re.search(r"Back to Handbook Home", text), (
                 f"Legacy bottom navigation text found in {fpath}"
             )
 
 
 def test_footer_single_line_css_and_vivid_zh_titles() -> None:
-    for lang in ("en", "zh"):
-        css = (SITE_DIR / "guide" / lang / "stylesheets" / "extra.css").read_text(
-            encoding="utf-8"
-        )
-        assert re.search(
-            r"\.atb-footer-bar\s*\{[^}]*flex-wrap:\s*nowrap\s*!important;", css, re.S
-        ), f"Expected .atb-footer-bar flex-wrap: nowrap !important in {lang} extra.css"
-        assert re.search(
-            r"\.md-copyright\s*\{[^}]*display:\s*inline-flex;[^}]*width:\s*auto\s*!important;",
-            css,
-            re.S,
-        ), f"Expected .md-copyright display: inline-flex and width: auto !important in {lang} extra.css"
-        assert re.search(
-            r"\.atb-footer-custom-links\s*\{[^}]*margin-top:\s*0;", css, re.S
-        ), f"Expected .atb-footer-custom-links margin-top: 0 in {lang} extra.css"
+    css = (SITE_DIR / "guide" / "assets" / "stylesheets" / "extra.css").read_text(
+        encoding="utf-8"
+    )
+    assert re.search(
+        r"\.atb-footer-bar\s*\{[^}]*flex-wrap:\s*nowrap\s*!important;", css, re.S
+    ), "Expected .atb-footer-bar flex-wrap: nowrap !important in shared extra.css"
+    assert re.search(
+        r"\.md-copyright\s*\{[^}]*display:\s*inline-flex;[^}]*width:\s*auto\s*!important;",
+        css,
+        re.S,
+    ), "Expected .md-copyright display: inline-flex and width: auto !important in shared extra.css"
+    assert re.search(
+        r"\.atb-footer-custom-links\s*\{[^}]*margin-top:\s*0;", css, re.S
+    ), "Expected .atb-footer-custom-links margin-top: 0 in shared extra.css"
 
     zh_index = (SITE_DIR / "guide" / "zh" / "index.html").read_text(encoding="utf-8")
     assert "5 分钟快速上手" in zh_index
     assert "最初 5 分钟" not in zh_index
 
-    for lang in ("en", "zh"):
+    for lang in LOCALE_CODES:
         page_html = (SITE_DIR / "guide" / lang / "index.html").read_text(
             encoding="utf-8"
         )
@@ -243,25 +314,18 @@ def test_footer_single_line_css_and_vivid_zh_titles() -> None:
 
 
 def test_mobile_drawer_stacking_context_not_trapped() -> None:
-    for lang in ("en", "zh"):
-        css = (SITE_DIR / "guide" / lang / "stylesheets" / "extra.css").read_text(
-            encoding="utf-8"
-        )
-        assert not re.search(r"\.md-main\s*\{[^}]*z-index:", css, re.S), (
-            f".md-main must not set z-index in {lang} extra.css (traps mobile drawer)"
-        )
-        assert re.search(r"\.md-header\s*\{[^}]*z-index:\s*4;", css, re.S), (
-            f"Expected .md-header z-index: 4 in {lang} extra.css"
-        )
-        assert re.search(
-            r"\.md-sidebar--primary\s*\{[^}]*z-index:\s*6;", css, re.S
-        ), f"Expected mobile .md-sidebar--primary z-index: 6 in {lang} extra.css"
-        assert re.search(
-            r"\.md-overlay\s*\{[^}]*background-color:\s*rgba\(", css, re.S
-        ), f"Expected translucent rgba() .md-overlay backdrop in {lang} extra.css"
+    css = (SITE_DIR / "guide" / "assets" / "stylesheets" / "extra.css").read_text(
+        encoding="utf-8"
+    )
+    assert not re.search(r"\.md-main\s*\{[^}]*z-index:", css, re.S), (
+        ".md-main must not set z-index in shared extra.css (traps mobile drawer)"
+    )
+    assert re.search(r"\.md-header\s*\{[^}]*z-index:\s*4;", css, re.S)
+    assert re.search(r"\.md-sidebar--primary\s*\{[^}]*z-index:\s*6;", css, re.S)
+    assert re.search(r"\.md-overlay\s*\{[^}]*background-color:\s*rgba\(", css, re.S)
 
 
-def test_landing_pages_assets_links_and_seo() -> None:
+def test_landing_pages_assets_links_and_seo_for_all_11_locales() -> None:
     for static_asset in (
         "favicon.svg",
         "images/app-icon.svg",
@@ -278,7 +342,8 @@ def test_landing_pages_assets_links_and_seo() -> None:
         "https://www.reddit.com/r/AIToBox/",
     ]
 
-    for lang in ("en", "zh"):
+    for loc in LOCALES:
+        lang = loc["code"]
         page_path = SITE_DIR / lang / "index.html"
         assert page_path.is_file(), f"Missing built landing page: {page_path}"
 
@@ -287,19 +352,16 @@ def test_landing_pages_assets_links_and_seo() -> None:
         assert f"/guide/{lang}/privacy_policy/" in privacy_redirect.read_text(encoding="utf-8")
 
         html = page_path.read_text(encoding="utf-8")
+        assert f'<html lang="{loc["html_lang"]}"' in html, f"Wrong html lang in {page_path}"
+
         parser = AssetExtractor()
         parser.feed(html)
 
-        # All landing images resolve on disk
         assert parser.img_srcs, f"Expected images in {page_path}"
         for src in parser.img_srcs:
             if src.startswith(("http://", "https://", "data:")):
                 continue
-            resolved = (
-                (SITE_DIR / src.lstrip("/")).resolve()
-                if src.startswith("/")
-                else (page_path.parent / src).resolve()
-            )
+            resolved = _resolve_local_asset(page_path, src)
             assert resolved.is_file(), (
                 f"Broken landing image src '{src}' in {page_path} (resolved to {resolved})"
             )
@@ -307,24 +369,16 @@ def test_landing_pages_assets_links_and_seo() -> None:
         for url in expected_links:
             assert url in parser.hrefs, f"Missing '{url}' link in {page_path}"
 
-        assert f"/guide/{lang}/" in parser.hrefs, f"Missing guide link '/guide/{lang}/' in {page_path}"
-        assert f"/guide/{lang}/download/" in parser.hrefs, (
-            f"Missing download guide link '/guide/{lang}/download/' in {page_path}"
-        )
-        assert f"/guide/{lang}/download/#2-windows" in parser.hrefs, (
-            f"Missing Windows download guide link '/guide/{lang}/download/#2-windows' in {page_path}"
-        )
-        assert f"/guide/{lang}/01-first-5-minutes/" in parser.hrefs, (
-            f"Missing quick start link in {page_path}"
-        )
-        assert f"/guide/{lang}/mcp/" in parser.hrefs, (
-            f"Missing MCP guide link '/guide/{lang}/mcp/' in {page_path}"
-        )
-        assert f"/guide/{lang}/privacy_policy/" in parser.hrefs, (
-            f"Missing privacy policy link in {page_path}"
-        )
+        for target in (
+            f"/guide/{lang}/",
+            f"/guide/{lang}/download/",
+            f"/guide/{lang}/download/#2-windows",
+            f"/guide/{lang}/01-first-5-minutes/",
+            f"/guide/{lang}/mcp/",
+            f"/guide/{lang}/privacy_policy/",
+        ):
+            assert target in parser.hrefs, f"Missing '{target}' in {page_path}"
 
-        # Dynamic release asset hooks (macOS / Windows / Linux) & GitHub Releases API endpoint
         for token in (
             'data-release-asset="-macos-arm64.dmg"',
             'data-macos-asset="-macos-arm64.dmg"',
@@ -334,27 +388,27 @@ def test_landing_pages_assets_links_and_seo() -> None:
             'data-release-asset="-linux-x86_64.AppImage"',
             'data-linux-asset="-linux-x86_64.AppImage"',
             "https://api.github.com/repos/aitobox/ATBOffice/releases/latest",
+            'hreflang="x-default" href="https://office.aitobox.com/en/"',
+            "localStorage.getItem('theme')",
         ):
             assert token in html, f"Missing '{token}' in {page_path}"
 
-        # SEO hreflang & anti-FOUC theme check
-        assert 'hreflang="en" href="https://office.aitobox.com/en/"' in html
-        assert 'hreflang="zh-Hans" href="https://office.aitobox.com/zh/"' in html
-        assert 'hreflang="x-default" href="https://office.aitobox.com/en/"' in html
-        assert "localStorage.getItem('theme')" in html
+        for alt in LOCALES:
+            assert (
+                f'hreflang="{alt["hreflang"]}" href="https://office.aitobox.com/{alt["code"]}/"'
+                in html
+            ), f"Missing hreflang for {alt['code']} in {page_path}"
 
 
-def test_mcp_multiplatform_tabs_rendered() -> None:
-    for lang in ("en", "zh"):
+def test_mcp_multiplatform_tabs_rendered_all_11_locales() -> None:
+    for lang in LOCALE_CODES:
         mcp_html = (SITE_DIR / "guide" / lang / "mcp" / "index.html").read_text(
             encoding="utf-8"
         )
         assert "tabbed-set" in mcp_html, f"Expected rendered tabbed-set in {lang} mcp.md"
         assert '=== "macOS"' not in mcp_html, f"Raw tab syntax leaked in {lang} mcp.md"
         assert '=== "Windows"' not in mcp_html, f"Raw tab syntax leaked in {lang} mcp.md"
-        assert "content.tabs.link" in mcp_html, (
-            f"Expected content.tabs.link enabled in {lang} mcp/index.html"
-        )
+        assert "content.tabs.link" in mcp_html
         for token in (
             "macOS",
             "Windows",
@@ -367,20 +421,21 @@ def test_mcp_multiplatform_tabs_rendered() -> None:
             assert token in mcp_html, f"Missing '{token}' in {lang} mcp/index.html"
 
 
-def test_windows_exe_installer_documented_in_download_guide() -> None:
-    for lang in ("en", "zh"):
+def test_download_guide_anchors_and_windows_exe_all_11_locales() -> None:
+    for lang in LOCALE_CODES:
         download_html = (SITE_DIR / "guide" / lang / "download" / "index.html").read_text(
             encoding="utf-8"
         )
         for token in (
             'id="2-windows"',
+            'id="install-from-source"',
             "windows-x64-setup.exe",
             "windows-x64.zip",
         ):
             assert token in download_html, f"Missing '{token}' in {lang} download/index.html"
 
 
-def test_releases_data_and_asset_parity() -> None:
+def test_releases_data_11_language_parity() -> None:
     data_file = ROOT_DIR / "data" / "releases.json"
     assert data_file.is_file(), "Missing data/releases.json"
     releases = json.loads(data_file.read_text(encoding="utf-8"))
@@ -391,36 +446,24 @@ def test_releases_data_and_asset_parity() -> None:
     assert tags.index("v1.9.0") < tags.index("v0.2.0"), "Releases must be sorted newest-first"
 
     for rel in releases:
-        for field in ("tag", "published_at", "html_url", "body_en", "body_zh"):
-            assert str(rel.get(field) or "").strip(), f"Missing '{field}' in {rel.get('tag')}"
+        for field in ("tag", "published_at", "html_url", "bodies"):
+            assert rel.get(field), f"Missing '{field}' in {rel.get('tag')}"
         assert rel["html_url"].startswith("https://github.com/aitobox/ATBOffice/releases/")
-        assert not re.search(r"Epic\s*#\d+", rel["body_en"], re.IGNORECASE), (
-            f"Leftover Epic reference in {rel['tag']} body_en"
-        )
-        assert not re.search(r"Epic\s*#\d+", rel["body_zh"], re.IGNORECASE), (
-            f"Leftover Epic reference in {rel['tag']} body_zh"
-        )
-
-    en_js = ROOT_DIR / "docs" / "en" / "javascripts" / "releases-live.js"
-    zh_js = ROOT_DIR / "docs" / "zh" / "javascripts" / "releases-live.js"
-    assert en_js.is_file() and zh_js.is_file()
-    assert en_js.read_text(encoding="utf-8") == zh_js.read_text(encoding="utf-8"), (
-        "EN and ZH releases-live.js must stay byte-for-byte identical"
-    )
-
-    en_css = ROOT_DIR / "docs" / "en" / "stylesheets" / "extra.css"
-    zh_css = ROOT_DIR / "docs" / "zh" / "stylesheets" / "extra.css"
-    assert en_css.read_text(encoding="utf-8") == zh_css.read_text(encoding="utf-8"), (
-        "EN and ZH extra.css must stay byte-for-byte identical"
-    )
+        bodies = rel["bodies"]
+        for lang in LOCALE_CODES:
+            text = str(bodies.get(lang) or "").strip()
+            assert text, f"Missing bodies[{lang}] in {rel['tag']}"
+            assert not re.search(r"Epic\s*#\d+", text, re.IGNORECASE), (
+                f"Leftover Epic reference in {rel['tag']} bodies[{lang}]"
+            )
 
 
-def test_releases_pages_rendered_and_collapsible() -> None:
+def test_releases_pages_rendered_and_collapsible_all_11_locales() -> None:
     releases = json.loads((ROOT_DIR / "data" / "releases.json").read_text(encoding="utf-8"))
     expected_tags = [r["tag"] for r in releases]
     latest_tag = expected_tags[0]
 
-    for lang in ("en", "zh"):
+    for lang in LOCALE_CODES:
         page_path = SITE_DIR / "guide" / lang / "releases" / "index.html"
         assert page_path.is_file(), f"Missing built releases page: {page_path}"
         html = page_path.read_text(encoding="utf-8")
@@ -430,7 +473,8 @@ def test_releases_pages_rendered_and_collapsible() -> None:
             'id="atb-releases-live-slot"',
             'data-releases-api="https://api.github.com/repos/aitobox/ATBOffice/releases?per_page=10"',
             f'data-latest-static-tag="{latest_tag}"',
-            "releases-live.js",
+            f'data-lang="{lang}"',
+            "/guide/assets/javascripts/releases-live.js",
         ):
             assert token in html, f"Missing '{token}' in {page_path}"
 
@@ -441,7 +485,6 @@ def test_releases_pages_rendered_and_collapsible() -> None:
             f"Raw pymdownx.details syntax leaked into {page_path}"
         )
 
-        # Latest release details block is open; history details blocks are collapsed
         details_tags = [
             d for d in re.findall(r"<details\b[^>]*>", html)
             if 'id="atb-lang-switcher"' not in d
@@ -449,17 +492,12 @@ def test_releases_pages_rendered_and_collapsible() -> None:
         assert len(details_tags) == len(expected_tags), (
             f"Expected {len(expected_tags)} release <details> blocks in {page_path}, found {len(details_tags)}"
         )
-        assert 'open="open"' in details_tags[0] or " open" in details_tags[0], (
-            f"Expected latest release <details> block to be open by default in {page_path}"
-        )
+        assert 'open="open"' in details_tags[0] or " open" in details_tags[0]
         collapsed_count = sum(
             1 for d in details_tags[1:] if 'open="open"' not in d and " open" not in d
         )
-        assert collapsed_count == len(details_tags) - 1, (
-            f"Expected all historical release <details> blocks collapsed in {page_path}"
-        )
+        assert collapsed_count == len(details_tags) - 1
 
-        # Nav link on index points to releases/
         index_html = (SITE_DIR / "guide" / lang / "index.html").read_text(encoding="utf-8")
         assert "releases/" in index_html, f"Missing releases/ link in {lang} index.html"
 
@@ -501,10 +539,20 @@ def test_releases_live_js_runtime_with_node() -> None:
     if not node:
         pytest.skip("Node.js not installed; runtime JS check skipped")
 
-    js_path = ROOT_DIR / "docs" / "en" / "javascripts" / "releases-live.js"
+    js_path = ROOT_DIR / "docs" / "_shared" / "javascripts" / "releases-live.js"
+    expected_codes = json.dumps(LOCALE_CODES)
     script = f"""
     const assert = require('assert');
     const mod = require({json.dumps(str(js_path))});
+
+    assert.deepStrictEqual(Object.keys(mod.LIVE_I18N), {expected_codes});
+    for (const code of {expected_codes}) {{
+      assert.ok(mod.LIVE_I18N[code].justReleased, 'Missing justReleased for ' + code);
+      assert.ok(mod.LIVE_I18N[code].viewOnGithub, 'Missing viewOnGithub for ' + code);
+      if (code !== 'en') {{
+        assert.ok(mod.LIVE_I18N[code].fallbackNote, 'Missing fallbackNote for ' + code);
+      }}
+    }}
 
     assert.strictEqual(mod.compareSemver('v1.10.0', 'v1.9.0'), 1);
     assert.strictEqual(mod.compareSemver('v1.9.0', 'v1.9.0'), 0);
@@ -532,7 +580,15 @@ def test_releases_live_js_runtime_with_node() -> None:
     assert result.returncode == 0, f"Node.js assertion failed:\n{result.stderr}"
 
 
-def test_version_management_skill_exists() -> None:
+def test_multilingual_rule_and_version_skill_exist() -> None:
+    rule_md = ROOT_DIR / ".agents" / "rules" / "multilingual-sync.md"
+    assert rule_md.is_file(), f"Missing workspace rule: {rule_md}"
+    rule_content = rule_md.read_text(encoding="utf-8")
+    for code in LOCALE_CODES:
+        assert f"`{code}`" in rule_content, f"Locale '{code}' missing from multilingual-sync.md"
+    assert "scripts/sync_i18n_configs.py --check" in rule_content
+    assert "scripts/sync_releases.py check" in rule_content
+
     skill_md = ROOT_DIR / ".agents" / "skills" / "atboffice-version-management" / "SKILL.md"
     assert skill_md.is_file(), f"Missing skill file: {skill_md}"
     content = skill_md.read_text(encoding="utf-8")
@@ -540,6 +596,6 @@ def test_version_management_skill_exists() -> None:
     assert "description:" in content
     assert "scripts/sync_releases.py fetch" in content
     assert "scripts/sync_releases.py render" in content
-
-
-
+    assert "scripts/sync_releases.py check" in content
+    for code in LOCALE_CODES:
+        assert f"`{code}`" in content, f"Locale '{code}' missing from version-management SKILL.md"
